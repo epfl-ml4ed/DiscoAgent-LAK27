@@ -1,0 +1,6 @@
+pandas==3.0.2
+polars==1.34.0
+pyarrow==23.0.0
+scikit-learn==1.8.0
+dash==4.1.0
+plotly==6.7.0

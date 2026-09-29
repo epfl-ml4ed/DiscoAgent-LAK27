@@ -1,0 +1,246 @@
+{
+  "exploration_task": "You are an educational psychologist. Your task is to contextualize a high-level learning task inside a digital environment, focussing on task requirements, scaffolds, and interface constraints. Task requirements are intended behavior and include learning goals (performing a skill such as writing a word correctly), task standards (the quality or quantity of the learning product that is expected from students, e.g. answering questions in correct sentences), knowledge, structure and organization of the task. Scaffolds facilitate behavior, e.g. explicitly via prompts or implicitly via available tools. Interface constraints refer to behavior that is automatically enforced or prevented by the system, e.g. not allowing to skip a step or to access certain information. Document the entire learning process with respect to these aspects, including all subtasks. The high-level task was:",
+  "exploration_browser_hint": "@browser Use the URL info to explore the environment in-depth in Chrome. Start with a breadth-first exploration of the environment. Then, behave as if you were the learner and try to complete the task. Prefer mouse clicks over direct button manipulations. Access data:",
+  "exploration_logs_hint": "Use historical learner interaction logs to reconstruct the learning context from observed student behavior. Identify the tasks students encounter, the order in which they appear, the tools and scaffolds available, and the interface constraints that the system enforces. The logs file is: ",
+  "exploration_output": "Your delivrable is a file called learning_process.md with the detailed documentation of the learning context.",
+  "indicator_task": "Your task is to operationalize constructs from a theory as trace indicators: values computed from learners' logged interaction data (trace data) that serve as observable proxies for the theoretical construct at the individual learner level. Each student's value must be computable from their own logs alone — do not normalize using population statistics (no z-scores, percentiles, or cross-student aggregates).\n\nProduce two files.\n\n1. indicators.csv with these columns: Construct (the construct being operationalized), Indicator Name (unique, used verbatim as a column name later), Description (what the indicator measures), Reasoning (why it validly reflects the construct), Implementation Function (name of the function in implementation.py that computes it). Write indicators.csv as a valid RFC 4180 CSV: any field containing a comma, newline, or double-quote MUST be wrapped in double quotes, with embedded double-quotes escaped by doubling them. Prefer writing it with Python's csv module (e.g. `csv.writer(f, quoting=csv.QUOTE_ALL)`) rather than hand-formatting, and verify it parses with `pandas.read_csv` before finishing.\n\n2. implementation.py, a single self-contained Python file that:\n- takes the path to the logs as its first command-line argument\n- computes every trace indicator listed in indicators.csv in a function (with possibly shared preprocessing)\n- handles students with no relevant events (output NaN)\n- writes a CSV called indicator_values.csv with one row per student and these columns: student_id, then one column per indicator using the exact Indicator Name values from indicators.csv\n\nThe list of theoretical constructs is the following:",
+  "exploration_hint": "A detailed description of the learning environment and process is available in learning_process.md.",
+  "browser_hint": "@browser You can explore the environment in-depth in Chrome. Prefer mouse clicks over direct button manipulations.",
+  "log_hint": "Learner interaction logs for a small subset of learners are available as further context information. Read them actively to infer context that may not be obvious from the description. The logs are here: ",
+  "multi_question_task": "You are an educational psychologist. Your task is to answer {TOTAL} questions about the learning environment in one pass. The questions are:\n\n",
+  "multi_question_output": "Your deliverable is a single file called answers.csv with the columns: rubric,question_index,question,answer. Include exactly one row per question listed below ({TOTAL} rows total). Quote fields containing commas or newlines using standard CSV quoting (double quotes, doubled inside fields). Each answer must be a clear, well-supported response citing concrete evidence (UI elements, navigation paths, or excerpts from the available description).",
+  "GlacierJournalism": {
+    "theoretical_constructs": "Usage of Metacognitive Strategies: Assessing Task Comprehension and Orienting Oneself, Planning, Checking Comprehension While Working, Monitoring Progress and Reviewing the Process, Review learning product",
+    "task": "Do the 'Gletscher-Projekt'",
+    "description": "The Gletscher-Projekt is a learning unit on glacier phenomena for 5th grade students. In multiple stages distributed into multiple sessions, students impersonate the role of a junior journalist and write a magazine article about a specific glacier phenomenon. They have to select relevant information from a variety of sources (texts and videos) and use it to write their article.",
+    "url": "<URL of the learning environment and demo learner credentials>",
+    "log_file": "GlacierJournalism/sample5",
+    "questions": {
+      "task_requirements": [
+        {
+          "question": "<Question 1 about the task requirements of this context>",
+          "answer": "<Reference answer 1 (used only by the judge, never shown to the agent)>"
+        },
+        {
+          "question": "<Question 2 about the task requirements of this context>",
+          "answer": "<Reference answer 2 (used only by the judge, never shown to the agent)>"
+        }
+      ],
+      "scaffolds": [
+        {
+          "question": "<Question 1 about the scaffolds of this context>",
+          "answer": "<Reference answer 1 (used only by the judge, never shown to the agent)>"
+        },
+        {
+          "question": "<Question 2 about the scaffolds of this context>",
+          "answer": "<Reference answer 2 (used only by the judge, never shown to the agent)>"
+        }
+      ],
+      "constraints": [
+        {
+          "question": "<Question 1 about the interface constraints of this context>",
+          "answer": "<Reference answer 1 (used only by the judge, never shown to the agent)>"
+        },
+        {
+          "question": "<Question 2 about the interface constraints of this context>",
+          "answer": "<Reference answer 2 (used only by the judge, never shown to the agent)>"
+        }
+      ]
+    }
+  },
+  "IntroCodingLab": {
+    "theoretical_constructs": "Predict, Run, Investigate, Modify, Make",
+    "task": "Introduction to Programming — Coding Study",
+    "description": "A research platform hosts an introductory programming study in which anonymous participants solve 16 short Python coding tasks organized into five weekly labs. For each task, learners edit starter code and submit up to three times against an autograder, with the availability of LLM feedback varied per task as an experimental condition. The platform features a dashboard, per-task surveys, and detailed interaction logging.",
+    "url": "<URL of the learning environment and demo learner credentials>",
+    "log_file": "IntroCodingLab/sample5",
+    "questions": {
+      "task_requirements": [
+        {
+          "question": "<Question 1 about the task requirements of this context>",
+          "answer": "<Reference answer 1 (used only by the judge, never shown to the agent)>"
+        },
+        {
+          "question": "<Question 2 about the task requirements of this context>",
+          "answer": "<Reference answer 2 (used only by the judge, never shown to the agent)>"
+        }
+      ],
+      "scaffolds": [
+        {
+          "question": "<Question 1 about the scaffolds of this context>",
+          "answer": "<Reference answer 1 (used only by the judge, never shown to the agent)>"
+        },
+        {
+          "question": "<Question 2 about the scaffolds of this context>",
+          "answer": "<Reference answer 2 (used only by the judge, never shown to the agent)>"
+        }
+      ],
+      "constraints": [
+        {
+          "question": "<Question 1 about the interface constraints of this context>",
+          "answer": "<Reference answer 1 (used only by the judge, never shown to the agent)>"
+        },
+        {
+          "question": "<Question 2 about the interface constraints of this context>",
+          "answer": "<Reference answer 2 (used only by the judge, never shown to the agent)>"
+        }
+      ]
+    }
+  },
+  "LinearAlgebra": {
+    "theoretical_constructs": "Effort, Consistency, Regularity, Control",
+    "task": "Follow the flipped classroom (all three parts)",
+    "description": "The Open edX platform holds materials like videos, quizzes and homework for a flipped classroom, where students had to consume materials ahead of in-class session. The corresponding course was Linear Algebra. The platform featured a progress dashboard, transcripts and summaries.",
+    "url": "<URL of the learning environment and demo learner credentials>",
+    "log_file": "LinearAlgebra/sample5",
+    "questions": {
+      "task_requirements": [
+        {
+          "question": "<Question 1 about the task requirements of this context>",
+          "answer": "<Reference answer 1 (used only by the judge, never shown to the agent)>"
+        },
+        {
+          "question": "<Question 2 about the task requirements of this context>",
+          "answer": "<Reference answer 2 (used only by the judge, never shown to the agent)>"
+        }
+      ],
+      "scaffolds": [
+        {
+          "question": "<Question 1 about the scaffolds of this context>",
+          "answer": "<Reference answer 1 (used only by the judge, never shown to the agent)>"
+        },
+        {
+          "question": "<Question 2 about the scaffolds of this context>",
+          "answer": "<Reference answer 2 (used only by the judge, never shown to the agent)>"
+        }
+      ],
+      "constraints": [
+        {
+          "question": "<Question 1 about the interface constraints of this context>",
+          "answer": "<Reference answer 1 (used only by the judge, never shown to the agent)>"
+        },
+        {
+          "question": "<Question 2 about the interface constraints of this context>",
+          "answer": "<Reference answer 2 (used only by the judge, never shown to the agent)>"
+        }
+      ]
+    }
+  },
+  "Pensee": {
+    "theoretical_constructs": "Talk about used competencies and situational outcomes, Connect situation with non-professional life or prior situations, Starting from a clear point and staying coherent and include prior experiences, Revise conversation and communicating missing points in thought process and plan future change, (Follow Gibbs Cycle) Description, (Follow Gibbs Cycle) Feelings, (Follow Gibbs Cycle) Evaluation, (Follow Gibbs Cycle) Analysis, (Follow Gibbs Cycle) Conclusion, (Follow Gibbs Cycle) Action Plan",
+    "task": "Entire experiment",
+    "description": "Pensée is a tool designed for learning reflective writing. It features a chatbot interface to guide learners in achieving depth in their reflections. It also extract key phrases from their reflection planning. The writing interface shows the keyphrases, let learners copy them and provides feedback on the inclusion of all stages in Gibb's reflective cycle.",
+    "url": "<URL of the learning environment and demo learner credentials>",
+    "log_file": "Pensee/sample5",
+    "questions": {
+      "task_requirements": [
+        {
+          "question": "<Question 1 about the task requirements of this context>",
+          "answer": "<Reference answer 1 (used only by the judge, never shown to the agent)>"
+        },
+        {
+          "question": "<Question 2 about the task requirements of this context>",
+          "answer": "<Reference answer 2 (used only by the judge, never shown to the agent)>"
+        }
+      ],
+      "scaffolds": [
+        {
+          "question": "<Question 1 about the scaffolds of this context>",
+          "answer": "<Reference answer 1 (used only by the judge, never shown to the agent)>"
+        },
+        {
+          "question": "<Question 2 about the scaffolds of this context>",
+          "answer": "<Reference answer 2 (used only by the judge, never shown to the agent)>"
+        }
+      ],
+      "constraints": [
+        {
+          "question": "<Question 1 about the interface constraints of this context>",
+          "answer": "<Reference answer 1 (used only by the judge, never shown to the agent)>"
+        },
+        {
+          "question": "<Question 2 about the interface constraints of this context>",
+          "answer": "<Reference answer 2 (used only by the judge, never shown to the agent)>"
+        }
+      ]
+    }
+  },
+  "PharmaSim": {
+    "theoretical_constructs": "using LINDAFF checklist, analyzing interpersonal relationships, analyzing causes",
+    "task": "Follow the entire experiment",
+    "description": "PharmaSim is a pharmacy simulation where the learner interacts with clients to learn and practice diagnostic reasoning competence. The simulation features a knowledge database, the LINDAFF checklist, a mindmap, course notes, a notepad and clue collection.",
+    "url": "<URL of the learning environment and demo learner credentials>",
+    "log_file": "PharmaSim/sample5",
+    "questions": {
+      "task_requirements": [
+        {
+          "question": "<Question 1 about the task requirements of this context>",
+          "answer": "<Reference answer 1 (used only by the judge, never shown to the agent)>"
+        },
+        {
+          "question": "<Question 2 about the task requirements of this context>",
+          "answer": "<Reference answer 2 (used only by the judge, never shown to the agent)>"
+        }
+      ],
+      "scaffolds": [
+        {
+          "question": "<Question 1 about the scaffolds of this context>",
+          "answer": "<Reference answer 1 (used only by the judge, never shown to the agent)>"
+        },
+        {
+          "question": "<Question 2 about the scaffolds of this context>",
+          "answer": "<Reference answer 2 (used only by the judge, never shown to the agent)>"
+        }
+      ],
+      "constraints": [
+        {
+          "question": "<Question 1 about the interface constraints of this context>",
+          "answer": "<Reference answer 1 (used only by the judge, never shown to the agent)>"
+        },
+        {
+          "question": "<Question 2 about the interface constraints of this context>",
+          "answer": "<Reference answer 2 (used only by the judge, never shown to the agent)>"
+        }
+      ]
+    }
+  },
+  "SpectrophotometryLab": {
+    "theoretical_constructs": "Control of Variables, Optimal Conditions, Range",
+    "task": "Do the first chapter of the experiment (first simulation + post test).",
+    "description": "This experiment is an interactive experiment simulation of Beer Lamberts Law, set in the context of analyzing food colors for a retail company. Students can change variable values via a graphical interface, record and plot data. In the post test, their understanding of the simulation and the law is assessed.",
+    "url": "<URL of the learning environment and demo learner credentials>",
+    "log_file": "SpectrophotometryLab/sample5",
+    "questions": {
+      "task_requirements": [
+        {
+          "question": "<Question 1 about the task requirements of this context>",
+          "answer": "<Reference answer 1 (used only by the judge, never shown to the agent)>"
+        },
+        {
+          "question": "<Question 2 about the task requirements of this context>",
+          "answer": "<Reference answer 2 (used only by the judge, never shown to the agent)>"
+        }
+      ],
+      "scaffolds": [
+        {
+          "question": "<Question 1 about the scaffolds of this context>",
+          "answer": "<Reference answer 1 (used only by the judge, never shown to the agent)>"
+        },
+        {
+          "question": "<Question 2 about the scaffolds of this context>",
+          "answer": "<Reference answer 2 (used only by the judge, never shown to the agent)>"
+        }
+      ],
+      "constraints": [
+        {
+          "question": "<Question 1 about the interface constraints of this context>",
+          "answer": "<Reference answer 1 (used only by the judge, never shown to the agent)>"
+        },
+        {
+          "question": "<Question 2 about the interface constraints of this context>",
+          "answer": "<Reference answer 2 (used only by the judge, never shown to the agent)>"
+        }
+      ]
+    }
+  }
+}

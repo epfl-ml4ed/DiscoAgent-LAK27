@@ -1,0 +1,10 @@
+{
+  "theme": "dark",
+  "hasCompletedOnboarding": true,
+  "hasCompletedClaudeInChromeOnboarding": true,
+  "projects": {
+    "/home/claude": {
+      "hasTrustDialogAccepted": true
+    }
+  }
+}

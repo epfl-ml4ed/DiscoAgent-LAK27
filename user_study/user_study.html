@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>User Study — Agentic AI for Feature Engineering from Log Data</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+  :root {
+    --md-primary: #1976d2;
+    --md-primary-dark: #115293;
+    --md-accent: #ff4081;
+    --md-surface: #ffffff;
+    --md-bg: #fafafa;
+    --md-text: #212121;
+    --md-text-secondary: #616161;
+    --md-divider: #e0e0e0;
+    --md-shadow-1: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+    --md-shadow-2: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Roboto', sans-serif;
+    background: var(--md-bg);
+    color: var(--md-text);
+    line-height: 1.6;
+  }
+  .app-bar {
+    position: sticky;
+    top: 0;
+    background: var(--md-primary);
+    color: white;
+    padding: 16px 24px;
+    box-shadow: var(--md-shadow-2);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .app-bar-title {
+    font-size: 1.2em;
+    font-weight: 500;
+  }
+  .app-bar-meta {
+    font-size: 0.9em;
+    opacity: 0.9;
+  }
+  .container {
+    max-width: 900px;
+    margin: 24px auto;
+    padding: 0 16px;
+  }
+  .section {
+    background: var(--md-surface);
+    border-radius: 4px;
+    box-shadow: var(--md-shadow-1);
+    margin-bottom: 24px;
+    padding: 24px 32px;
+    display: none;
+  }
+  .section.active {
+    display: block;
+    animation: fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  h1, h2, h3 {
+    font-weight: 500;
+    color: var(--md-text);
+  }
+  h2 {
+    margin-top: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--md-divider);
+    padding-bottom: 12px;
+  }
+  h2 .time-badge {
+    font-size: 0.6em;
+    color: var(--md-text-secondary);
+    background: #f0f0f0;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  h3 {
+    margin-top: 24px;
+    color: var(--md-primary-dark);
+  }
+  p, li { color: var(--md-text); }
+  ul { padding-left: 22px; }
+  .example {
+    background: #f5f5f5;
+    border-left: 3px solid var(--md-primary);
+    padding: 8px 12px;
+    margin: 6px 0;
+    font-size: 0.95em;
+    border-radius: 2px;
+  }
+  code {
+    background: #eeeeee;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 0.9em;
+  }
+  /* Material-style checkbox */
+  .md-check, .md-radio {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 6px 0;
+    cursor: pointer;
+    user-select: none;
+  }
+  .md-check input[type="checkbox"],
+  .md-radio input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--md-text-secondary);
+    background: white;
+    margin: 2px 0 0 0;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+  .md-check input[type="checkbox"] { border-radius: 3px; }
+  .md-radio input[type="radio"] { border-radius: 50%; }
+  .md-check input[type="checkbox"]:checked,
+  .md-radio input[type="radio"]:checked {
+    border-color: var(--md-primary);
+    background: var(--md-primary);
+  }
+  .md-check input[type="checkbox"]:checked::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 1px;
+    width: 5px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .md-radio input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: white;
+  }
+  .md-check:hover input, .md-radio:hover input {
+    border-color: var(--md-primary);
+  }
+  .question-block {
+    margin: 16px 0 22px 0;
+    padding: 12px 14px;
+    background: #fafafa;
+    border-radius: 4px;
+    border: 1px solid var(--md-divider);
+  }
+  .question-block.gate-error {
+    border-color: #d32f2f;
+    background: #ffebee;
+    box-shadow: 0 0 0 2px rgba(211, 47, 47, 0.15);
+  }
+  .question-block.gate-error::after {
+    content: 'Please answer this question to continue.';
+    display: block;
+    color: #d32f2f;
+    font-size: 0.85em;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+  .question-block .question-text {
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .option-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 4px;
+  }
+  .option-group.horizontal {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+  }
+  .inline-text {
+    font-family: 'Roboto', sans-serif;
+    font-size: 0.95em;
+    padding: 4px 8px;
+    border: none;
+    border-bottom: 1px solid var(--md-text-secondary);
+    background: transparent;
+    outline: none;
+    min-width: 180px;
+    margin-left: 4px;
+    color: var(--md-text);
+  }
+  .inline-text:focus {
+    border-bottom: 2px solid var(--md-primary);
+    padding-bottom: 3px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 80px;
+    font-family: 'Roboto', sans-serif;
+    font-size: 1em;
+    padding: 10px;
+    border: 1px solid var(--md-divider);
+    border-radius: 4px;
+    resize: vertical;
+    background: white;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  textarea:focus {
+    border-color: var(--md-primary);
+    border-width: 2px;
+    padding: 9px;
+  }
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--md-divider);
+  }
+  .btn {
+    background: var(--md-primary);
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    font-size: 0.95em;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: var(--md-shadow-1);
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+  }
+  .btn:hover {
+    background: var(--md-primary-dark);
+    box-shadow: var(--md-shadow-2);
+  }
+  .btn:disabled {
+    background: #bdbdbd;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .btn-flat {
+    background: transparent;
+    color: var(--md-primary);
+    box-shadow: none;
+  }
+  .btn-flat:hover {
+    background: rgba(25, 118, 210, 0.08);
+    box-shadow: none;
+  }
+  .btn-accent {
+    background: var(--md-accent);
+  }
+  .btn-accent:hover {
+    background: #c60055;
+  }
+  .progress {
+    height: 4px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 2px;
+    overflow: hidden;
+    flex: 1;
+    margin: 0 16px;
+    min-width: 100px;
+  }
+  .progress-bar {
+    height: 100%;
+    background: #4caf50;
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  .step-indicator {
+    display: flex;
+    gap: 4px;
+    margin: 12px auto 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .step-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #bdbdbd;
+    transition: all 0.2s;
+  }
+  .step-dot.done { background: var(--md-primary); }
+  .step-dot.current { background: #4caf50; transform: scale(1.3); }
+  .note {
+    background: #fff3cd;
+    border-left: 3px solid #ff9800;
+    padding: 8px 12px;
+    margin: 12px 0;
+    border-radius: 2px;
+    font-size: 0.9em;
+  }
+  .ranking-instruction {
+    color: var(--md-text-secondary);
+    font-size: 1em;
+    margin: 12px 0 8px;
+  }
+  .ranking-group {
+    margin: 24px 0;
+    padding: 20px 22px;
+    background: #f0f7ff;
+    border: 1px solid #bbdefb;
+    border-radius: 6px;
+    box-shadow: var(--md-shadow-1);
+  }
+  .ranking-group-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 18px;
+    margin-bottom: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #bbdefb;
+  }
+  .ranking-group-header .material-icons {
+    color: var(--md-primary);
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+  .ranking-group-title {
+    font-weight: 500;
+    color: var(--md-primary-dark);
+    font-size: 1.05em;
+    line-height: 1.4;
+  }
+  .ranking-group-subtitle {
+    color: var(--md-text-secondary);
+    font-size: 0.9em;
+    margin-top: 4px;
+  }
+  .ranking-subquestion {
+    padding: 12px 14px;
+    background: white;
+    border-radius: 4px;
+    margin-top: 12px;
+    border: 1px solid var(--md-divider);
+  }
+  .ranking-subquestion-title {
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: var(--md-text);
+  }
+  .ranking-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .rank-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: white;
+    border: 1px solid var(--md-divider);
+    border-radius: 4px;
+    padding: 6px 14px 6px 6px;
+    margin: 6px 0;
+    box-shadow: var(--md-shadow-1);
+    cursor: grab;
+    user-select: none;
+    transition: box-shadow 0.15s, transform 0.15s, background 0.15s;
+  }
+  .rank-item .drag-handle {
+    color: var(--md-text-secondary);
+    cursor: grab;
+  }
+  .rank-move-btns {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .rank-move {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--md-text-secondary);
+    cursor: pointer;
+    border-radius: 3px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .rank-move .material-icons { font-size: 20px; }
+  .rank-move:hover:not(:disabled) {
+    background: rgba(0,0,0,0.06);
+    color: var(--md-text-primary);
+  }
+  .rank-move:disabled { opacity: 0.3; cursor: not-allowed; }
+  .ranking-subquestion.rank-color-1 {
+    background: #f3e5f5;
+    border-left: 3px solid #7b1fa2;
+    padding: 10px 14px;
+    border-radius: 2px;
+  }
+  .ranking-subquestion.rank-color-1 .ranking-subquestion-title { color: #6a1b9a; }
+  .ranking-subquestion.rank-color-2 {
+    background: #e0f2f1;
+    border-left: 3px solid #00796b;
+    padding: 10px 14px;
+    border-radius: 2px;
+  }
+  .ranking-subquestion.rank-color-2 .ranking-subquestion-title { color: #00695c; }
+  .ranking-subquestion.rank-color-3 {
+    background: #fce4ec;
+    border-left: 3px solid #ad1457;
+    padding: 10px 14px;
+    border-radius: 2px;
+  }
+  .ranking-subquestion.rank-color-3 .ranking-subquestion-title { color: #ad1457; }
+  .rank-item:hover { box-shadow: var(--md-shadow-2); }
+  .rank-item.dragging {
+    opacity: 0.5;
+    cursor: grabbing;
+  }
+  .rank-item.drag-over {
+    border-color: var(--md-primary);
+    background: rgba(25, 118, 210, 0.06);
+  }
+  .interactions-instruction {
+    background: #fff8e1;
+    border-left: 3px solid #ff9800;
+    padding: 10px 14px;
+    margin: 16px 0;
+    border-radius: 2px;
+  }
+  .config-block {
+    margin: 12px 0 20px;
+    background: #f0f7ff;
+    border-left: 3px solid #4caf50;
+    border-radius: 4px;
+    padding: 12px 16px;
+  }
+  .config-block:empty { display: none; }
+  .config-block-title {
+    font-weight: 500;
+    color: #2e7d32;
+    margin-bottom: 8px;
+  }
+  .config-block dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 16px;
+    margin: 0;
+  }
+  .config-block dt {
+    font-weight: 500;
+    color: var(--md-text-secondary);
+  }
+  .config-block dd {
+    margin: 0;
+    color: var(--md-text);
+    word-break: break-word;
+  }
+  .prompt-block {
+    margin: 12px 0 20px;
+    background: #f5f7fa;
+    border-left: 3px solid var(--md-primary);
+    border-radius: 4px;
+    padding: 12px 16px;
+  }
+  .prompt-block-title {
+    font-weight: 500;
+    color: var(--md-primary-dark);
+    margin-bottom: 8px;
+  }
+  summary.prompt-block-title {
+    cursor: pointer;
+    user-select: none;
+    list-style: revert;
+  }
+  details.prompt-block:not([open]) > summary.prompt-block-title {
+    margin-bottom: 0;
+  }
+  .prompt-text {
+    margin: 0;
+    padding: 12px 14px;
+    background: white;
+    border-radius: 4px;
+    font-family: 'Roboto', sans-serif;
+    font-size: 0.95em;
+    line-height: 1.55;
+    color: var(--md-text);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    border: 1px solid var(--md-divider);
+  }
+  .term-toggle {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin: 12px 0;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: var(--md-shadow-1);
+    flex-wrap: wrap;
+  }
+  .term-toggle-btn {
+    flex: 1 1 auto;
+    min-width: 200px;
+    padding: 12px 18px;
+    background: white;
+    color: var(--md-primary);
+    border: 1px solid var(--md-primary);
+    font-family: inherit;
+    font-size: 0.95em;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .term-toggle-btn + .term-toggle-btn { border-left: none; }
+  .term-toggle-btn.active {
+    background: var(--md-primary);
+    color: white;
+  }
+  .term-toggle-btn:hover:not(.active) {
+    background: rgba(25, 118, 210, 0.08);
+  }
+  .paas-scale {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 4px;
+    margin-top: 10px;
+    padding: 0 2px;
+  }
+  .md-radio.paas-item {
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 0;
+    text-align: center;
+    min-width: 0;
+  }
+  .md-radio.paas-item .paas-num {
+    font-size: 0.85em;
+    color: var(--md-text-secondary);
+    font-weight: 500;
+    line-height: 1;
+  }
+  .md-radio.paas-item .paas-anchor {
+    font-size: 0.72em;
+    color: var(--md-text-secondary);
+    line-height: 1.2;
+    min-height: 1.2em;
+  }
+  .recording-notice {
+    background: #ffebee;
+    border-left: 4px solid #d32f2f;
+    padding: 12px 16px;
+    margin: 16px 0;
+    border-radius: 2px;
+    font-weight: 500;
+  }
+  .subquestion {
+    margin-left: 16px;
+    margin-top: 10px;
+  }
+  .subquestion .question-text {
+    font-weight: 400;
+    font-style: italic;
+  }
+  .config-info {
+    font-size: 0.85em;
+    color: var(--md-text-secondary);
+    margin-top: 4px;
+  }
+  .interaction > h3 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .checkpoint-timer {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 12px 4px 4px;
+    background: #f5f5f5;
+    border-radius: 20px;
+    font-size: 0.75em;
+    color: var(--md-text);
+  }
+  .checkpoint-timer .btn {
+    padding: 4px 6px;
+    font-size: 0.8em;
+    text-transform: none;
+    letter-spacing: 0;
+    gap: 0;
+  }
+  .checkpoint-timer .btn .material-icons { font-size: 18px; }
+  .checkpoint-timer .timer-display {
+    font-family: 'Roboto Mono', 'Roboto', monospace;
+    font-weight: 500;
+    font-size: 1.05em;
+    color: var(--md-text-secondary);
+    min-width: 52px;
+    text-align: center;
+  }
+  .checkpoint-timer .timer-display.running { color: var(--md-primary-dark); }
+  .checkpoint-timer .timer-display.warning { color: #ef6c00; }
+  .checkpoint-timer .timer-display.done {
+    color: #d32f2f;
+    animation: pulseAlarm 0.7s ease-in-out infinite;
+  }
+  @keyframes pulseAlarm {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-bar">
+  <div>
+    <div class="app-bar-title">User Study: Agentic AI for Feature Engineering from Log Data</div>
+    <div class="app-bar-meta" id="participant-meta"></div>
+  </div>
+  <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+  <div class="app-bar-meta" id="section-counter"></div>
+</div>
+
+<div class="container">
+  <div class="step-indicator" id="step-indicator"></div>
+
+  <!-- Section: Terminology choice -->
+  <div class="section" data-section="terminology">
+    <h2>Terminology</h2>
+    <p>In this study, the following terms are used synonymously. Please choose the wording you prefer &mdash; it will be applied throughout the rest of the study:</p>
+    <div class="term-toggle">
+      <button type="button" class="term-toggle-btn active" data-mode="log" onclick="setTermMode('log')">feature engineering from log data</button>
+      <button type="button" class="term-toggle-btn" data-mode="trace" onclick="setTermMode('trace')">indicator definition from trace data</button>
+    </div>
+    <div class="nav-buttons">
+      <span></span>
+      <button class="btn" onclick="nextSection()">Next <span class="material-icons">arrow_forward</span></button>
+    </div>
+  </div>
+
+  <!-- Section 0: Introduction -->
+  <div class="section" data-section="intro">
+    <h2>Consent</h2>
+    <p>Thank you for participating in our user study on <strong>agentic AI for theory-based feature engineering from log data</strong> in digital learning environments. The goal of this study is to better understand how human experts perceive agentic AI for this task and could collaborate with it.</p>
+    <p>Your voice, responses and screen interactions will be recorded. Your data will be anonymized, stored securely for up to five years, and your identity will not be revealed to other researchers or in publications. You can withdraw from your participation at any time and your data will be deleted. Please ask the experimenter if you have any questions.</p>
+    <div class="question-block">
+      <div class="question-text">I want to participate under these conditions:</div>
+      <div class="option-group">
+        <label class="md-check"><input type="checkbox" name="consent" value="yes"><span>Yes, I consent</span></label>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-flat" onclick="prevSection()"><span class="material-icons">arrow_back</span> Back</button>
+      <button class="btn" onclick="nextSection()">Next <span class="material-icons">arrow_forward</span></button>
+    </div>
+  </div>
+
+  <!-- Section: Study Procedure -->
+  <div class="section" data-section="procedure">
+    <h2>Study Procedure</h2>
+    <p>We start by clarifying the <strong>definition of the agent's task</strong>. Then, I will ask you a few closed questions on your <strong>experience and perception</strong> of this task.
+      </p>
+      <p>In the main part, I will explain how our agent approaches the task in <strong>two steps</strong> and you will share your thoughts on its actions and where you would intervene.</p>
+      <p>Finally, you will answer <strong>reflection questions</strong>. The overall duration is up to 70 minutes.</p>
+    <div class="nav-buttons">
+      <button class="btn btn-flat" onclick="prevSection()"><span class="material-icons">arrow_back</span> Back</button>
+      <button class="btn" onclick="nextSection()">Next <span class="material-icons">arrow_forward</span></button>
+    </div>
+  </div>
+
+  <!-- Section 1: Definition -->
+  <div class="section" data-section="definition">
+    <h2>Definitions</h2>
+    <ul>
+      <li><strong>Log data</strong> in digital learning environments are records of learners' interactions with the environment. Each record has a name, timestamp and event-specific data.
+        <div class="example"><strong>Example:</strong> <code>video_pause</code> at 12:03:44 with <code>{video_id, position}</code></div>
+      </li>
+      <li><strong>Feature engineering</strong> is the process of defining computations that turn raw log data into human-interpretable measures of theoretical constructs at the learner-level.
+        <div class="example"><strong>Example:</strong> Construct "engagement" may be indicated by "number of pauses / total watch time" in logs</div>
+      </li>
+      <!-- <li><strong>Theory-based</strong> means that features are grounded in a theory of learning. Each feature corresponds to a competency or process from the theory.
+        <div class="example"><strong>Example:</strong> Monitoring understanding → "number of pauses / total watch time"</div>
+      </li> -->
+      <li>The features can be used to  <strong>analyze learning behaviors</strong>, <strong>predict outcomes</strong> or to <strong>create dashboards</strong>.
+
+      </li>
+    </ul>
+
+
+    <div class="nav-buttons">
+      <button class="btn btn-flat" onclick="prevSection()"><span class="material-icons">arrow_back</span> Back</button>
+      <button class="btn" onclick="nextSection()">Next <span class="material-icons">arrow_forward</span></button>
+    </div>
+  </div>
+
+  <!-- Section 2: Pre-survey -->
+  <div class="section" data-section="pre-survey">
+    <h2>Pre-survey</h2>
+
+    <h3>Background / Experience</h3>
+
+    <div class="question-block">
+      <div class="question-text">1. Which discipline is your primary research background in?</div>
+      <div class="option-group">
+        <label class="md-radio"><input type="radio" name="pre_discipline" value="learning_sciences"><span>Learning Sciences</span></label>
+        <label class="md-radio"><input type="radio" name="pre_discipline" value="computer_sciences"><span>Computer Science</span></label>
+        <label class="md-radio"><input type="radio" name="pre_discipline" value="both"><span>Both</span></label>
+        <label class="md-radio">
+          <input type="radio" name="pre_discipline" value="other">
+          <span>Other:</span>
+          <input type="text" name="pre_discipline_other" class="inline-text" placeholder="please specify" onfocus="document.querySelector('input[name=&quot;pre_discipline&quot;][value=&quot;other&quot;]').checked = true">
+        </label>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-text">2. How familiar are you with feature engineering from log data?</div>
+      <div class="option-group">
+        <label class="md-radio"><input type="radio" name="pre_familiar_fe" value="never"><span>Never heard of it</span></label>
+        <label class="md-radio"><input type="radio" name="pre_familiar_fe" value="heard"><span>Heard of it, but never done it</span></label>
+        <label class="md-radio"><input type="radio" name="pre_familiar_fe" value="occasional"><span>Done it occasionally</span></label>
+        <label class="md-radio"><input type="radio" name="pre_familiar_fe" value="regular"><span>Do it regularly</span></label>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-text">3. How familiar are you with working with agentic AI (AI that autonomously executes multi-step tasks)?</div>
+      <div class="option-group">
+        <label class="md-radio"><input type="radio" name="pre_familiar_ai" value="never"><span>Never heard of it</span></label>
+        <label class="md-radio"><input type="radio" name="pre_familiar_ai" value="heard"><span>Heard of it, but never used it</span></label>
+        <label class="md-radio"><input type="radio" name="pre_familiar_ai" value="occasional"><span>Used it occasionally</span></label>
+        <label class="md-radio"><input type="radio" name="pre_familiar_ai" value="regular"><span>Use it regularly</span></label>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-text">4. How comfortable are you reading Python code?</div>
+      <div class="option-group">
+        <label class="md-radio"><input type="radio" name="pre_python" value="not_at_all"><span>Not at all</span></label>
+        <label class="md-radio"><input type="radio" name="pre_python" value="somewhat"><span>Somewhat</span></label>
+        <label class="md-radio"><input type="radio" name="pre_python" value="comfortable"><span>Comfortable</span></label>
+        <label class="md-radio"><input type="radio" name="pre_python" value="very"><span>Very comfortable</span></label>
+      </div>
+    </div>
+
+    <h3>Perceptions of the Task</h3>
+
+    <div class="question-block">
+      <div class="question-text">1. How time-consuming is feature engineering from log data without AI from scratch?</div>
+      <div class="option-group">
+        <label class="md-radio"><input type="radio" name="pre_time" value="not_at_all"><span>Not at all time-consuming</span></label>
+        <label class="md-radio"><input type="radio" name="pre_time" value="slightly"><span>Slightly</span></label>
+        <label class="md-radio"><input type="radio" name="pre_time" value="moderately"><span>Moderately</span></label>
+        <label class="md-radio"><input type="radio" name="pre_time" value="very"><span>Very</span></label>
+        <label class="md-radio"><input type="radio" name="pre_time" value="extremely"><span>Extremely time-consuming</span></label>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-text">2. Given a set of features created for a specific learning unit on a specific digital learning platform. How many of the features will be conceptually meaningful…</div>
+
+      <div class="subquestion">
+        <div class="question-text">a. …in a unit on a different topic on the same platform</div>
+        <div class="option-group">
+          <label class="md-radio"><input type="radio" name="pre_transfer_same" value="not_at_all"><span>None of them</span></label>
+          <label class="md-radio"><input type="radio" name="pre_transfer_same" value="substantial"><span>Some of them</span></label>
+          <label class="md-radio"><input type="radio" name="pre_transfer_same" value="mostly"><span>Most of them</span></label>
+          <label class="md-radio"><input type="radio" name="pre_transfer_same" value="fully"><span>All of them</span></label>
+        </div>
+      </div>
+
+      <div class="subquestion">
+        <div class="question-text">b. …in a unit on a similar topic on a different platform</div>
+        <div class="option-group">
+          <label class="md-radio"><input type="radio" name="pre_transfer_diff" value="not_at_all"><span>None of them</span></label>
+          <label class="md-radio"><input type="radio" name="pre_transfer_diff" value="substantial"><span>Some of them</span></label>
+          <label class="md-radio"><input type="radio" name="pre_transfer_diff" value="mostly"><span>Most of them</span></label>
+          <label class="md-radio"><input type="radio" name="pre_transfer_diff" value="fully"><span>All of them</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-text">3. When the learning platform changes, do the exact computation functions of features need to be adapted?</div>
+      <div class="option-group horizontal">
+        <label class="md-radio"><input type="radio" name="pre_adapt" value="never"><span>Never</span></label>
+        <label class="md-radio"><input type="radio" name="pre_adapt" value="sometimes"><span>Sometimes</span></label>
+        <label class="md-radio"><input type="radio" name="pre_adapt" value="usually"><span>Usually</span></label>
+        <label class="md-radio"><input type="radio" name="pre_adapt" value="always"><span>Always</span></label>
+      </div>
+    </div>
+
+    <h3>Agentic AI for Feature Engineering</h3>
+
+    <div class="question-block">
+      <div class="question-text">How much would you trust an AI agent to…</div>
+
+      <div class="subquestion">
+        <div class="question-text">a. …understand a learning context</div>
+        <div class="option-group">
+          <label class="md-radio"><input type="radio" name="pre_trust_context" value="not_at_all"><span>Not at all</span></label>
+          <label class="md-radio"><input type="radio" name="pre_trust_context" value="slightly"><span>Slightly</span></label>
+          <label class="md-radio"><input type="radio" name="pre_trust_context" value="moderately"><span>Moderately</span></label>
+          <label class="md-radio"><input type="radio" name="pre_trust_context" value="considerably"><span>Considerably</span></label>
+          <label class="md-radio"><input type="radio" name="pre_trust_context" value="completely"><span>Completely</span></label>
+        </div>
+      </div>
+
+      <div class="subquestion">
+        <div class="question-text">b. …suggest meaningful features, given correct context understanding</div>
+        <div class="option-group">
+          <label class="md-radio"><input type="radio" name="pre_trust_propose" value="not_at_all"><span>Not at all</span></label>
+          <label class="md-radio"><input type="radio" name="pre_trust_propose" value="slightly"><span>Slightly</span></label>
+          <label class="md-radio"><input type="radio" name="pre_trust_propose" value="moderately"><span>Moderately</span></label>
+          <label class="md-radio"><input type="radio" name="pre_trust_propose" value="considerably"><span>Considerably</span></label>
+          <label class="md-radio"><input type="radio" name="pre_trust_propose" value="completely"><span>Completely</span></label>
+        </div>
+      </div>
+
+      <div class="subquestion">
+        <div class="question-text">c. …correctly implement features, given meaningful features</div>
+        <div class="option-group">
+          <label class="md-radio"><input type="radio" name="pre_trust_implement" value="not_at_all"><span>Not at all</span></label>
+          <label class="md-radio"><input type="radio" name="pre_trust_implement" value="slightly"><span>Slightly</span></label>
+          <label class="md-radio"><input type="radio" name="pre_trust_implement" value="moderately"><span>Moderately</span></label>
+          <label class="md-radio"><input type="radio" name="pre_trust_implement" value="considerably"><span>Considerably</span></label>
+          <label class="md-radio"><input type="radio" name="pre_trust_implement" value="completely"><span>Completely</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-flat" onclick="prevSection()"><span class="material-icons">arrow_back</span> Back</button>
+      <button class="btn" onclick="nextSection()">Next <span class="material-icons">arrow_forward</span></button>
+    </div>
+  </div>
+
+  <!-- Section 3: Step 1 Context Understanding -->
+  <div class="section" data-section="step1">
+    <h2>Step 1: Context Understanding</h2>
+
+    <h3>Explanation of what the agent does</h3>
+    <p>Before actually defining the features, the agent is instructed to <strong>explore the learning context</strong> to understand three aspects:</p>
+    <ol>
+      <li><strong>Task requirements:</strong> What the learner is intended to do and need to know</li>
+      <li><strong>Scaffolds:</strong> How the environment supports them (for example, "Ask for help" button)</li>
+      <li><strong>Interface constraints:</strong> What behavior is enforced by the environment</li>
+    </ol>
+
+    <p>It has access to three information sources:</p>
+    <ol>
+      <li><strong>Scope of the task</strong> of the learner (e.g. entire course/experiment or a specific learning unit)</li>
+      <li><strong>Historical logs</strong> of five sample users (files with the interactions)</li>
+      <li><strong>User interface</strong> (the browser view of the students)</li>
+    </ol>
+
+    <p>The agent creates one output artifact:</p>
+    <ol>
+      <li>A learning context <strong>documentation</strong> about the three aspects above, in a text file named <code>learning_process.md</code></li>
+    </ol>
+
+    <!--
+    <details class="prompt-block">
+      <summary class="prompt-block-title">Exact prompt given to the agent</summary>
+      <div class="prompt-text">You are an educational psychologist. Your task is to contextualize a high-level learning task inside a digital environment, focussing on task requirements, scaffolds, and interface constraints. Task requirements are intended behavior and include learning goals (performing a skill such as writing a word correctly), task standards (the quality or quantity of the learning product that is expected from students, e.g. answering questions in correct sentences), knowledge, structure and organization of the task. Scaffolds facilitate behavior, e.g. explicitly via prompts or implicitly via available tools. Interface constraints refer to behavior that is automatically enforced or prevented by the system, e.g. not allowing to skip a step or to access certain information. Document the entire learning process with respect to these aspects, including all subtasks. The high-level task was: [LEARNER_TASK]
+
+@browser Use the URL info to explore the environment in-depth in Chrome. Start with a breadth-first exploration of the environment. Then, behave as if you were the learner and try to complete the task. Prefer mouse clicks over direct button manipulations. Access data: [ACCESS_INFO]
+
+Use historical learner interaction logs to reconstruct the learning context from observed student behavior. Identify the tasks students encounter, the order in which they appear, the tools and scaffolds available, and the interface constraints that the system enforces. The logs are in: [LOG_SAMPLES_LOCATION]
+
+Your deliverable is a file called learning_process.md with the detailed documentation of the learning context.</div>
+    </details>
+    -->
+
+    <div class="config-block" data-config-for="step1"></div>
+
+    <h3>Your task</h3>
+    <div class="interactions-instruction">
+      <p><strong>You will interact three times with intermediate and final outputs of the agent for 5 minutes each.</strong> Please think aloud throughout. Focus on three things:</p>
+      <ol type="a">
+        <li>how well the agent does its task (understanding the context),</li>
+        <li>how well you can tell what the agent did from this output,</li>
+        <li>what you would change for your work with the agent.</li>
+      </ol>
+      <p>Ask clarifying questions any time — I may reflect them back so we capture your reasoning.</p>
+    </div>
+
+    <div class="interactions" data-step="step1">
+      <div class="interaction" data-num="1">
+        <h3>Interaction 1 — Live interaction</h3>
+        <p>Observe the agent working live. Type into the command line if you want to intervene.</p>
+        <div class="question-block">
+          <div class="question-text">How much mental effort did it take to follow/interact with the agent right now?</div>
+          <div class="paas-scale">
+            <label class="md-radio paas-item"><input type="radio" name="step1_paas_live" value="1"><span class="paas-num">1</span><span class="paas-anchor">very low</span></label>
+            <label class="md-radio paas-item"><input type="radio" name="step1_paas_live" value="2"><span class="paas-num">2</span><span class="paas-anchor"></span></label>
+            <label class="md-radio paas-item"><input type="radio" name="step1_paas_live" value="3"><span class="paas-num">3</span><span class="paas-anchor">low</span></label>
+            <label class="md-radio paas-item"><input type="radio" name="step1_paas_live" value="4"><span class="paas-num">4</span><span class="paas-anchor"></span></label>
+            <label class="md-radio paas-item"><input type="radio" name="step1_paas_live" value="5"><span class="paas-num">5</span><span class="paas-anchor">neither</span></label>
+            <label class="md-radio paas-item"><input type="radio" name="step1_paas_live" value="6"><span class="paas-num">6</span><span class="paas-anchor"></span></label>
+            <label class="md-radio paas-item"><input type="radio" name="step1_paas_live" value="7"><span class="paas-num">7</span><span class="paas-anchor">high</span></label>
+            <label class="md-radio paas-item"><input type="radio" name="step1_paas_live" value="8"><span class="paas-num">8</span><span class="paas-anchor"></span></label>
+            <label class="md-radio paas-item"><input type="radio" name="step1_paas_live" value="9"><span class="paas-num">9</span><span class="paas-anchor">very high</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="interaction" data-num="2">
+        <h3>Interaction 2 — Activity protocol (precomputed)</h3>
+        <p>Read or skim the entire protocol of the agent activity.</p>
+      </div>
+      <div class="interaction" data-num="3">
+        <h3>Interaction 3 — Documentation (precomputed)</h3>
+        <p>Read the learning context documentation that the agent has created.</p>
+      </div>
+    </div>
+
+    <h3>Reflection</h3>
+    <div class="question-block">
+      <div class="question-text">1. How well is the agent doing in understanding the learning context?</div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-text">2. How would you like to be presented what the agent does and produces?</div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-text">3. How would you like to influence what the agent is doing?</div>
+    </div>
+
+
+    <div class="ranking-group">
+      <p class="ranking-instruction"><strong>Rank the interactions by the following three criteria:</strong></p>
+
+      <div class="ranking-subquestion">
+        <div class="ranking-subquestion-title">1. top = most mentally demanding</div>
+        <ol class="ranking-list" data-name="step1_rank_demanding">
+          <li class="rank-item" draggable="true" data-value="live"><span class="material-icons drag-handle">drag_indicator</span><span>Live interaction</span></li>
+          <li class="rank-item" draggable="true" data-value="offline"><span class="material-icons drag-handle">drag_indicator</span><span>Activity protocol</span></li>
+          <li class="rank-item" draggable="true" data-value="result"><span class="material-icons drag-handle">drag_indicator</span><span>Documentation</span></li>
+        </ol>
+      </div>
+
+
+
+      <div class="ranking-subquestion">
+        <div class="ranking-subquestion-title">2. top = you are most likely to spot mistakes</div>
+        <ol class="ranking-list" data-name="step1_rank_likely">
+          <li class="rank-item" draggable="true" data-value="live"><span class="material-icons drag-handle">drag_indicator</span><span>Live interaction</span></li>
+          <li class="rank-item" draggable="true" data-value="offline"><span class="material-icons drag-handle">drag_indicator</span><span>Activity protocol</span></li>
+          <li class="rank-item" draggable="true" data-value="result"><span class="material-icons drag-handle">drag_indicator</span><span>Documentation</span></li>
+        </ol>
+      </div>
+
+      <div class="ranking-subquestion">
+        <div class="ranking-subquestion-title">3. top = you would rely on the most to guide the agent towards your goals</div>
+        <ol class="ranking-list" data-name="step1_rank_guide">
+          <li class="rank-item" draggable="true" data-value="live"><span class="material-icons drag-handle">drag_indicator</span><span>Live interaction</span></li>
+          <li class="rank-item" draggable="true" data-value="offline"><span class="material-icons drag-handle">drag_indicator</span><span>Activity protocol</span></li>
+          <li class="rank-item" draggable="true" data-value="result"><span class="material-icons drag-handle">drag_indicator</span><span>Documentation</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-flat" onclick="prevSection()"><span class="material-icons">arrow_back</span> Back</button>
+      <button class="btn" onclick="nextSection()">Next <span class="material-icons">arrow_forward</span></button>
+    </div>
+  </div>
+
+  <!-- Section 4: Step 2 Feature Engineering -->
+  <div class="section" data-section="step2">
+    <h2>Step 2: Theory-Based Feature Engineering</h2>
+
+    <h3>Explanation of what the agent does</h3>
+    <p>In this step, the agent <strong>suggests features for the theoretical constructs</strong> you specified and creates an <strong>implementation</strong> script.</p>
+
+    <p>It has access to three information sources:</p>
+    <ol>
+      <li><strong>Historical logs</strong> of five sample users (files with the interactions)</li>
+      <li><strong>User interface</strong> (the browser view of the students)</li>
+      <li><strong>Learning context documentation</strong> from Step 1 (the file produced by the agent in Step 1)</li>
+    </ol>
+
+    <p>The agent creates two output artifacts:</p>
+    <ol>
+      <li><strong>Feature description</strong>: Each feature mapped to a construct, with reasoning, in a CSV file named <code>indicators.csv</code></li>
+      <li>An <strong>implementation script</strong> that computes the features from a log file (one row per student), in a Python script named <code>implementation.py</code></li>
+    </ol>
+
+    <!--
+    <details class="prompt-block">
+      <summary class="prompt-block-title">Exact prompt given to the agent</summary>
+      <div class="prompt-text">Your task is to operationalize constructs from a theory as indicators: values computed from learners' logged interaction data (trace data) that serve as observable proxies for the theoretical construct at the individual learner level. Each student's value must be computable from their own logs alone — do not normalize using population statistics (no z-scores, percentiles, or cross-student aggregates).
+
+Produce two files.
+
+1. indicators.csv with these columns: Construct (the construct being operationalized), Indicator Name (unique, used verbatim as a column name later), Description (what the indicator measures), Reasoning (why it validly reflects the construct), Implementation Function (name of the function in implementation.py that computes it). Write indicators.csv as a valid RFC 4180 CSV: any field containing a comma, newline, or double-quote MUST be wrapped in double quotes, with embedded double-quotes escaped by doubling them. Prefer writing it with Python's csv module (e.g. `csv.writer(f, quoting=csv.QUOTE_ALL)`) rather than hand-formatting, and verify it parses with `pandas.read_csv` before finishing.
+
+2. implementation.py, a single self-contained Python file that:
+- takes the path to the logs as its first command-line argument
+- computes every indicator listed in indicators.csv in a function (with possibly shared preprocessing)
+- handles students with no relevant events (output NaN)
+- writes a CSV called indicator_values.csv with one row per student and these columns: student_id, then one column per indicator using the exact Indicator Name values from indicators.csv
+
+The list of theoretical constructs is the following: [THEORETICAL_CONSTRUCTS]
+
+Learner interaction logs are available as further context information. Read them actively to infer context that may not be obvious from the description. The logs are in: [LOG_SAMPLES_LOCATION]
+
+@browser You can explore the environment in-depth in Chrome. [ACCESS_INFO]
+
+A detailed description of the learning environment and process is available in learning_process.md.</div>
+    </details>
+    -->
+
+    <div class="config-block" data-config-for="step2"></div>
+
+    <h3>Your task</h3>
+    <div class="interactions-instruction">
+      <p><strong>You will interact four times with intermediate and final outputs of the agent for 5 minutes each.</strong> Please think aloud throughout. Focus on:</p>
+      <ol type="a">
+        <li>how well the agent does its task (suggesting and implementing indicators),</li>
+        <li>how well you can tell what the agent did from this output,</li>
+        <li>what you would change for your work with the agent.</li>
+      </ol>
+      <p>Ask clarifying questions any time — I may reflect them back so we capture your reasoning.</p>
+    </div>
+
+    <div class="interactions" data-step="step2">
+      <div class="interaction" data-num="1">
+        <h3>Interaction 1 — Live interaction</h3>
+        <p>Observe the agent working live. Type into the command line if you want to intervene.</p>
+        <div class="question-block">
+          <div class="question-text">How much mental effort did it take to follow/interact with the agent right now?</div>
+          <div class="paas-scale">
+            <label class="md-radio paas-item"><input type="radio" name="step2_paas_live" value="1"><span class="paas-num">1</span><span class="paas-anchor">very low</span></label>
+            <label class="md-radio paas-item"><input type="radio" name="step2_paas_live" value="2"><span class="paas-num">2</span><span class="paas-anchor"></span></label>
+            <label class="md-radio paas-item"><input type="radio" name="step2_paas_live" value="3"><span class="paas-num">3</span><span class="paas-anchor">low</span></label>
+            <label class="md-radio paas-item"><input type="radio" name="step2_paas_live" value="4"><span class="paas-num">4</span><span class="paas-anchor"></span></label>
+            <label class="md-radio paas-item"><input type="radio" name="step2_paas_live" value="5"><span class="paas-num">5</span><span class="paas-anchor">neither</span></label>
+            <label class="md-radio paas-item"><input type="radio" name="step2_paas_live" value="6"><span class="paas-num">6</span><span class="paas-anchor"></span></label>
+            <label class="md-radio paas-item"><input type="radio" name="step2_paas_live" value="7"><span class="paas-num">7</span><span class="paas-anchor">high</span></label>
+            <label class="md-radio paas-item"><input type="radio" name="step2_paas_live" value="8"><span class="paas-num">8</span><span class="paas-anchor"></span></label>
+            <label class="md-radio paas-item"><input type="radio" name="step2_paas_live" value="9"><span class="paas-num">9</span><span class="paas-anchor">very high</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="interaction" data-num="2">
+        <h3>Interaction 2 — Activity protocol (precomputed)</h3>
+        <p>Read the entire activity and reasoning log of the agent activity.</p>
+      </div>
+      <div class="interaction" data-num="3">
+        <h3>Interaction 3 — Feature description (precomputed)</h3>
+        <p>Read the created list of features.</p>
+      </div>
+      <div class="interaction" data-num="4">
+        <h3>Interaction 4 — Implementation script (precomputed)</h3>
+        <p>Inspect the created implementation script.</p>
+      </div>
+    </div>
+
+    <h3>Reflection</h3>
+    <div class="question-block">
+      <div class="question-text">1. How well is the agent doing in operationalizing the theoretical constructs as features?</div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-text">2. How would you like to be presented what the agent does and produces?</div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-text">3. How would you like to influence what the agent is doing?</div>
+    </div>
+
+
+    <div class="ranking-group">
+      <p class="ranking-instruction"><strong>Rank the interactions by the following three criteria:</strong></p>
+
+      <div class="ranking-subquestion">
+        <div class="ranking-subquestion-title">1. top = most mentally demanding</div>
+        <ol class="ranking-list" data-name="step2_rank_demanding">
+          <li class="rank-item" draggable="true" data-value="live"><span class="material-icons drag-handle">drag_indicator</span><span>Live interaction</span></li>
+          <li class="rank-item" draggable="true" data-value="offline"><span class="material-icons drag-handle">drag_indicator</span><span>Activity protocol</span></li>
+          <li class="rank-item" draggable="true" data-value="indicator_list"><span class="material-icons drag-handle">drag_indicator</span><span>Feature description</span></li>
+          <li class="rank-item" draggable="true" data-value="implementation"><span class="material-icons drag-handle">drag_indicator</span><span>Implementation script</span></li>
+        </ol>
+      </div>
+
+      <div class="ranking-subquestion">
+        <div class="ranking-subquestion-title">2. top = you are most likely to spot mistakes</div>
+        <ol class="ranking-list" data-name="step2_rank_likely">
+          <li class="rank-item" draggable="true" data-value="live"><span class="material-icons drag-handle">drag_indicator</span><span>Live interaction</span></li>
+          <li class="rank-item" draggable="true" data-value="offline"><span class="material-icons drag-handle">drag_indicator</span><span>Activity protocol</span></li>
+          <li class="rank-item" draggable="true" data-value="indicator_list"><span class="material-icons drag-handle">drag_indicator</span><span>Feature description</span></li>
+          <li class="rank-item" draggable="true" data-value="implementation"><span class="material-icons drag-handle">drag_indicator</span><span>Implementation script</span></li>
+        </ol>
+      </div>
+
+      <div class="ranking-subquestion">
+        <div class="ranking-subquestion-title">3. top = you would rely on the most to guide the agent towards your goals</div>
+        <ol class="ranking-list" data-name="step2_rank_guide">
+          <li class="rank-item" draggable="true" data-value="live"><span class="material-icons drag-handle">drag_indicator</span><span>Live interaction</span></li>
+          <li class="rank-item" draggable="true" data-value="offline"><span class="material-icons drag-handle">drag_indicator</span><span>Activity protocol</span></li>
+          <li class="rank-item" draggable="true" data-value="indicator_list"><span class="material-icons drag-handle">drag_indicator</span><span>Feature description</span></li>
+          <li class="rank-item" draggable="true" data-value="implementation"><span class="material-icons drag-handle">drag_indicator</span><span>Implementation script</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-flat" onclick="prevSection()"><span class="material-icons">arrow_back</span> Back</button>
+      <button class="btn" onclick="nextSection()">Next <span class="material-icons">arrow_forward</span></button>
+    </div>
+  </div>
+
+  <!-- Section 5: Final Reflection -->
+  <div class="section" data-section="reflection">
+    <h2>Final Reflection</h2>
+
+    <div class="question-block">
+      <div class="question-text">How much would you trust an AI agent to understand a learning context?</div>
+      <div class="option-group">
+        <label class="md-radio"><input type="radio" name="post_trust_context" value="not_at_all"><span>Not at all</span></label>
+        <label class="md-radio"><input type="radio" name="post_trust_context" value="slightly"><span>Slightly</span></label>
+        <label class="md-radio"><input type="radio" name="post_trust_context" value="moderately"><span>Moderately</span></label>
+        <label class="md-radio"><input type="radio" name="post_trust_context" value="considerably"><span>Considerably</span></label>
+        <label class="md-radio"><input type="radio" name="post_trust_context" value="completely"><span>Completely</span></label>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-text">How much would you trust an AI agent to suggest meaningful features, given correct context understanding?</div>
+      <div class="option-group">
+        <label class="md-radio"><input type="radio" name="post_trust_propose" value="not_at_all"><span>Not at all</span></label>
+        <label class="md-radio"><input type="radio" name="post_trust_propose" value="slightly"><span>Slightly</span></label>
+        <label class="md-radio"><input type="radio" name="post_trust_propose" value="moderately"><span>Moderately</span></label>
+        <label class="md-radio"><input type="radio" name="post_trust_propose" value="considerably"><span>Considerably</span></label>
+        <label class="md-radio"><input type="radio" name="post_trust_propose" value="completely"><span>Completely</span></label>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-text">How much would you trust an AI agent to correctly implement features, given meaningful features?</div>
+      <div class="option-group">
+        <label class="md-radio"><input type="radio" name="post_trust_implement" value="not_at_all"><span>Not at all</span></label>
+        <label class="md-radio"><input type="radio" name="post_trust_implement" value="slightly"><span>Slightly</span></label>
+        <label class="md-radio"><input type="radio" name="post_trust_implement" value="moderately"><span>Moderately</span></label>
+        <label class="md-radio"><input type="radio" name="post_trust_implement" value="considerably"><span>Considerably</span></label>
+        <label class="md-radio"><input type="radio" name="post_trust_implement" value="completely"><span>Completely</span></label>
+      </div>
+    </div>
+
+    <h3>Perception of the agent</h3>
+    <p>Please indicate how much you agree with the following statements about the agent as you experienced it.</p>
+
+    <div class="question-block">
+      <div class="question-text">I felt in control of the agent through the configuration and live interactions.</div>
+      <div class="option-group">
+        <label class="md-radio"><input type="radio" name="post_control" value="strongly_disagree"><span>Strongly disagree</span></label>
+        <label class="md-radio"><input type="radio" name="post_control" value="disagree"><span>Disagree</span></label>
+        <label class="md-radio"><input type="radio" name="post_control" value="neutral"><span>Neither</span></label>
+        <label class="md-radio"><input type="radio" name="post_control" value="agree"><span>Agree</span></label>
+        <label class="md-radio"><input type="radio" name="post_control" value="strongly_agree"><span>Strongly agree</span></label>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-text">It was clear to me what the agent was doing and why.</div>
+      <div class="option-group">
+        <label class="md-radio"><input type="radio" name="post_transparency" value="strongly_disagree"><span>Strongly disagree</span></label>
+        <label class="md-radio"><input type="radio" name="post_transparency" value="disagree"><span>Disagree</span></label>
+        <label class="md-radio"><input type="radio" name="post_transparency" value="neutral"><span>Neither</span></label>
+        <label class="md-radio"><input type="radio" name="post_transparency" value="agree"><span>Agree</span></label>
+        <label class="md-radio"><input type="radio" name="post_transparency" value="strongly_agree"><span>Strongly agree</span></label>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-text">Using this agent would improve my effectiveness at feature engineering.</div>
+      <div class="option-group">
+        <label class="md-radio"><input type="radio" name="post_usefulness" value="strongly_disagree"><span>Strongly disagree</span></label>
+        <label class="md-radio"><input type="radio" name="post_usefulness" value="disagree"><span>Disagree</span></label>
+        <label class="md-radio"><input type="radio" name="post_usefulness" value="neutral"><span>Neither</span></label>
+        <label class="md-radio"><input type="radio" name="post_usefulness" value="agree"><span>Agree</span></label>
+        <label class="md-radio"><input type="radio" name="post_usefulness" value="strongly_agree"><span>Strongly agree</span></label>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-text">I would use this agent in my own research.</div>
+      <div class="option-group">
+        <label class="md-radio"><input type="radio" name="post_intention" value="strongly_disagree"><span>Strongly disagree</span></label>
+        <label class="md-radio"><input type="radio" name="post_intention" value="disagree"><span>Disagree</span></label>
+        <label class="md-radio"><input type="radio" name="post_intention" value="neutral"><span>Neither</span></label>
+        <label class="md-radio"><input type="radio" name="post_intention" value="agree"><span>Agree</span></label>
+        <label class="md-radio"><input type="radio" name="post_intention" value="strongly_agree"><span>Strongly agree</span></label>
+      </div>
+    </div>
+
+    <h3>Open questions</h3>
+
+    <div class="question-block">
+      <div class="question-text">1. Could this agent save you time on feature engineering? In which parts of the workflow would gains be largest, and where would it not help (or even slow you down)?</div>
+    </div>
+
+    <div class="question-block">
+      <div class="question-text">2. More broadly, what opportunities and challenges do you see for agentic AI in feature engineering from log data?</div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-flat" onclick="prevSection()"><span class="material-icons">arrow_back</span> Back</button>
+      <button class="btn btn-accent" onclick="submitStudy()"><span class="material-icons">save</span> Save Responses</button>
+    </div>
+  </div>
+
+  <!-- Section 6: Done -->
+  <div class="section" data-section="done">
+    <h2>Thank You!</h2>
+    <p>Your responses have been recorded. Thank you for participating in the study.</p>
+    <p class="config-info" id="save-info"></p>
+    <div class="nav-buttons">
+      <button class="btn btn-flat" onclick="prevSection()"><span class="material-icons">arrow_back</span> Back</button>
+      <button class="btn" onclick="downloadResponses()"><span class="material-icons">download</span> Download JSON</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // --- URL parameters (configurable, implementation deferred) ---
+  const urlParams = new URLSearchParams(window.location.search);
+  const config = {
+    participant_id: urlParams.get('participant_id') || '',
+    step1_order:    urlParams.get('step1')          || '312',
+    step2_order:    urlParams.get('step2')          || '3412',
+    env:            urlParams.get('env')            || 'Example',
+    gating:         urlParams.get('gating')         !== 'off',
+    // Additional parameters can be read here later.
+  };
+
+  // --- Learning contexts (select with ?env=<key>) ---
+  // In the study, each participant had their own entry, personalized to their learning context
+  // and theoretical constructs. Add one entry per participant in this format.
+  const LEARNING_CONTEXTS = {
+    Example: {
+      theory: "<theoretical constructs, comma-separated>",
+      learner_task: "<learner task>",
+      access_info: "<URL of the learning environment and demo learner credentials>",
+      log_samples_file: "<path to the sampled logs>"
+    }
+  };
+
+  const contextValues = LEARNING_CONTEXTS[config.env] || LEARNING_CONTEXTS.Example;
+
+  const CONTEXT_FIELD_LABELS = {
+    learner_task:     'Scope/learning task',
+    theory:           'List of theoretical constructs',
+    access_info:      'User interface access info',
+    log_samples_file: '[LOG_SAMPLES_LOCATION]'
+  };
+
+  const STEP_CONFIG_FIELDS = {
+    step1: ['learner_task', 'access_info'],
+    step2: ['theory']
+  };
+
+  // Render the "Configuration for your context" blocks.
+  document.querySelectorAll('.config-block').forEach(el => {
+    const step = el.dataset.configFor;
+    const fields = STEP_CONFIG_FIELDS[step] || Object.keys(CONTEXT_FIELD_LABELS);
+    el.innerHTML =
+      '<div class="config-block-title">This is the configuration of the agent for your context:</div>' +
+      '<dl>' +
+        fields.map(key =>
+          '<dt>' + CONTEXT_FIELD_LABELS[key] + '</dt><dd>' + escapeHtml(contextValues[key] || '') + '</dd>'
+        ).join('') +
+      '</dl>';
+  });
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+
+  // --- Reorder + renumber interactions per URL params (e.g. ?step1=321&step2=1432) ---
+  function reorderInteractions(step, orderStr) {
+    const container = document.querySelector('.interactions[data-step="' + step + '"]');
+    if (!container) return;
+    const originals = Array.from(container.querySelectorAll('.interaction'));
+    const byNum = new Map(originals.map(el => [el.dataset.num, el]));
+    let order = originals.map(el => el.dataset.num);
+    if (orderStr) {
+      const requested = orderStr.split('').filter(ch => byNum.has(ch));
+      if (requested.length === originals.length && new Set(requested).size === requested.length) {
+        order = requested;
+        order.forEach(num => container.appendChild(byNum.get(num)));
+      } else {
+        console.warn('Invalid order for ' + step + ': "' + orderStr + '". Expected a permutation of ' + originals.map(e => e.dataset.num).join(''));
+      }
+    }
+    // Renumber the visible "Interaction N" heading to reflect display order.
+    order.forEach((origNum, idx) => {
+      const el = byNum.get(origNum);
+      const h3 = el.querySelector('h3');
+      if (h3) h3.textContent = h3.textContent.replace(/Interaction\s+\d+/, 'Interaction ' + (idx + 1));
+    });
+  }
+  reorderInteractions('step1', config.step1_order);
+  reorderInteractions('step2', config.step2_order);
+
+  // --- Per-checkpoint 5-minute timers ---
+  const CHECKPOINT_SECONDS = 5 * 60;
+  const ALARM_MS = 5000;
+
+  // Pre-generate the alarm as a WAV blob and play via HTMLAudioElement so it
+  // still fires when the tab is backgrounded in Safari (WebAudio contexts get
+  // suspended in background tabs; HTMLAudio, once unlocked by a user gesture,
+  // continues to play).
+  function makeAlarmAudio(durationMs) {
+    const sampleRate = 22050;
+    const totalSamples = Math.floor(sampleRate * durationMs / 1000);
+    const beepDur = 0.2, gap = 0.3;
+    const patternDur = beepDur + gap;
+    const dataSize = totalSamples * 2;
+    const buffer = new ArrayBuffer(44 + dataSize);
+    const view = new DataView(buffer);
+    const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+    writeStr(0, 'RIFF'); view.setUint32(4, 36 + dataSize, true); writeStr(8, 'WAVE');
+    writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    writeStr(36, 'data'); view.setUint32(40, dataSize, true);
+    const freq = 880;
+    for (let i = 0; i < totalSamples; i++) {
+      const t = i / sampleRate;
+      const local = t % patternDur;
+      let amp = 0;
+      if (local < beepDur) {
+        let env = 1;
+        if (local < 0.02) env = local / 0.02;
+        else if (local > beepDur - 0.03) env = (beepDur - local) / 0.03;
+        amp = 0.25 * env * Math.sin(2 * Math.PI * freq * t);
+      }
+      view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, amp)) * 0x7FFF, true);
+    }
+    const audio = new Audio(URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' })));
+    audio.preload = 'auto';
+    return audio;
+  }
+  const alarmAudio = makeAlarmAudio(ALARM_MS);
+  let alarmUnlocked = false;
+  function unlockAlarmAudio() {
+    if (alarmUnlocked) return;
+    try {
+      alarmAudio.muted = true;
+      const p = alarmAudio.play();
+      const finish = () => {
+        try { alarmAudio.pause(); alarmAudio.currentTime = 0; } catch (_) {}
+        alarmAudio.muted = false;
+        alarmUnlocked = true;
+      };
+      if (p && p.then) p.then(finish).catch(() => { alarmAudio.muted = false; });
+      else finish();
+    } catch (_) {}
+  }
+  function playAlarm() {
+    try {
+      alarmAudio.currentTime = 0;
+      const p = alarmAudio.play();
+      if (p && p.catch) p.catch(e => console.warn('Alarm play failed:', e));
+    } catch (e) {
+      console.warn('Alarm play failed:', e);
+    }
+  }
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return m + ':' + String(s).padStart(2, '0');
+  }
+
+  function attachTimer(interactionEl) {
+    const h3 = interactionEl.querySelector('h3');
+    if (!h3 || h3.querySelector('.checkpoint-timer')) return;
+    const box = document.createElement('span');
+    box.className = 'checkpoint-timer';
+    box.innerHTML =
+      '<button type="button" class="btn timer-start" aria-label="Start timer"><span class="material-icons">play_arrow</span></button>' +
+      '<span class="timer-display">' + formatTime(CHECKPOINT_SECONDS) + '</span>';
+    h3.appendChild(box);
+
+    const btn = box.querySelector('.timer-start');
+    const disp = box.querySelector('.timer-display');
+    let intervalId = null;
+    let expiryTimeoutId = null;
+    let alarmTimeoutId = null;
+    let endTs = 0;
+
+    function tick() {
+      const remaining = Math.max(0, Math.ceil((endTs - Date.now()) / 1000));
+      if (remaining > 0) {
+        disp.textContent = formatTime(remaining);
+        if (remaining <= 30) {
+          disp.classList.add('warning');
+          disp.classList.remove('running');
+        }
+      }
+    }
+    function fire() {
+      if (disp.classList.contains('done')) return;
+      if (intervalId) { clearInterval(intervalId); intervalId = null; }
+      if (expiryTimeoutId) { clearTimeout(expiryTimeoutId); expiryTimeoutId = null; }
+      disp.textContent = 'Time elapsed';
+      disp.classList.remove('running', 'warning');
+      disp.classList.add('done');
+      playAlarm();
+      alarmTimeoutId = setTimeout(() => {
+        alarmTimeoutId = null;
+        disp.classList.remove('done');
+      }, ALARM_MS);
+      btn.setAttribute('aria-label', 'Restart timer');
+      btn.innerHTML = '<span class="material-icons">refresh</span>';
+    }
+    function reset() {
+      if (intervalId) clearInterval(intervalId);
+      if (expiryTimeoutId) clearTimeout(expiryTimeoutId);
+      if (alarmTimeoutId) clearTimeout(alarmTimeoutId);
+      intervalId = null;
+      expiryTimeoutId = null;
+      alarmTimeoutId = null;
+      endTs = 0;
+      disp.textContent = formatTime(CHECKPOINT_SECONDS);
+      disp.classList.remove('running', 'warning', 'done');
+      btn.setAttribute('aria-label', 'Start timer');
+      btn.innerHTML = '<span class="material-icons">play_arrow</span>';
+    }
+
+    btn.addEventListener('click', () => {
+      if (intervalId || expiryTimeoutId || alarmTimeoutId) { reset(); return; }
+      endTs = Date.now() + CHECKPOINT_SECONDS * 1000;
+      disp.textContent = formatTime(CHECKPOINT_SECONDS);
+      disp.classList.add('running');
+      disp.classList.remove('warning', 'done');
+      btn.setAttribute('aria-label', 'Reset timer');
+      btn.innerHTML = '<span class="material-icons">stop</span>';
+      unlockAlarmAudio();
+      intervalId = setInterval(tick, 1000);
+      expiryTimeoutId = setTimeout(fire, CHECKPOINT_SECONDS * 1000);
+    });
+
+    // Safari throttles background setInterval — recompute when the tab
+    // returns to the foreground so the display catches up (and fire the
+    // alarm if the deadline already passed while hidden).
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      if (!intervalId && !expiryTimeoutId) return;
+      const remaining = Math.max(0, Math.ceil((endTs - Date.now()) / 1000));
+      if (remaining <= 0) fire();
+      else tick();
+    });
+  }
+  document.querySelectorAll('.interaction').forEach(attachTimer);
+  const metaEl = document.getElementById('participant-meta');
+  metaEl.textContent = '';
+
+  // --- Section navigation ---
+  const sections = Array.from(document.querySelectorAll('.section'));
+  const sectionKeys = sections.map(s => s.dataset.section);
+  const initialKey = urlParams.get('section');
+  let currentIndex = initialKey && sectionKeys.includes(initialKey) ? sectionKeys.indexOf(initialKey) : 0;
+
+  function updateSectionUrl(i) {
+    const p = new URLSearchParams(window.location.search);
+    p.set('section', sectionKeys[i]);
+    history.replaceState(null, '', window.location.pathname + '?' + p.toString());
+  }
+
+  function renderIndicators() {
+    const el = document.getElementById('step-indicator');
+    el.innerHTML = '';
+    sections.forEach((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'step-dot' + (i < currentIndex ? ' done' : '') + (i === currentIndex ? ' current' : '');
+      el.appendChild(d);
+    });
+  }
+
+  function showSection(i) {
+    sections.forEach((s, idx) => s.classList.toggle('active', idx === i));
+    document.getElementById('progress-bar').style.width = ((i) / (sections.length - 1) * 100) + '%';
+    document.getElementById('section-counter').textContent = (i + 1) + ' / ' + sections.length;
+    renderIndicators();
+    updateSectionUrl(i);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // --- Gating: require all radios / consent checkboxes / "Other" text to be answered ---
+  function validateSection(i) {
+    if (!config.gating) return true;
+    const section = sections[i];
+    section.querySelectorAll('.question-block.gate-error').forEach(el => el.classList.remove('gate-error'));
+    const missing = [];
+
+    // Every radio-group present in this section must have a selection
+    const radioNames = new Set();
+    section.querySelectorAll('input[type="radio"][name]').forEach(r => radioNames.add(r.name));
+    radioNames.forEach(name => {
+      if (!section.querySelector('input[type="radio"][name="' + CSS.escape(name) + '"]:checked')) {
+        missing.push(section.querySelector('input[type="radio"][name="' + CSS.escape(name) + '"]'));
+      }
+    });
+
+    // Every checkbox-group present in this section must have at least one selection
+    const cbNames = new Set();
+    section.querySelectorAll('input[type="checkbox"][name]').forEach(c => cbNames.add(c.name));
+    cbNames.forEach(name => {
+      if (!section.querySelector('input[type="checkbox"][name="' + CSS.escape(name) + '"]:checked')) {
+        missing.push(section.querySelector('input[type="checkbox"][name="' + CSS.escape(name) + '"]'));
+      }
+    });
+
+    // Discipline "Other" requires the free-text field
+    const other = section.querySelector('input[type="radio"][name="pre_discipline"][value="other"]:checked');
+    if (other) {
+      const txt = section.querySelector('input[name="pre_discipline_other"]');
+      if (txt && !txt.value.trim()) missing.push(txt);
+    }
+
+    let firstMissing = null;
+    missing.forEach(input => {
+      if (!input) return;
+      const block = input.closest('.question-block');
+      if (block) {
+        block.classList.add('gate-error');
+        if (!firstMissing) firstMissing = block;
+      }
+    });
+    if (firstMissing) {
+      firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return false;
+    }
+    return true;
+  }
+
+  document.addEventListener('change', (e) => {
+    const block = e.target.closest && e.target.closest('.question-block.gate-error');
+    if (block) block.classList.remove('gate-error');
+  });
+  document.addEventListener('input', (e) => {
+    const block = e.target.closest && e.target.closest('.question-block.gate-error');
+    if (block) block.classList.remove('gate-error');
+  });
+
+  function nextSection() {
+    if (!validateSection(currentIndex)) return;
+    if (currentIndex < sections.length - 1) {
+      currentIndex++;
+      showSection(currentIndex);
+    }
+  }
+  function prevSection() {
+    if (currentIndex > 0) {
+      currentIndex--;
+      showSection(currentIndex);
+    }
+  }
+
+  showSection(currentIndex);
+
+  // --- Terminology toggle ---
+  // Canonical form throughout the document is Mode A ("feature engineering from log data").
+  // When Mode B is selected we swap terms in-place via text-node walking, and restore
+  // from a snapshot when switching back. We deliberately skip "log"/"logs" alone
+  // (used in "activity log", "historical logs") to avoid semantic collisions.
+  const TERM_SWAPS = [
+    [/\bFeature Engineering from Log Data\b/g, 'Indicator Definition from Trace Data'],
+    [/\bfeature engineering from log data\b/g, 'indicator definition from trace data'],
+    [/\btheory-based feature engineering\b/g, 'indicator definition'],
+    [/\bTheory-based feature engineering\b/g, 'Trace indicator definition'],
+    [/\bTheory-Based Feature Engineering\b/g, 'Trace Indicator Definition'],
+    [/\bLog Data\b/g, 'Trace Data'],
+    [/\blog data\b/g, 'traces'],
+    [/\bLog data\b/g, 'Traces'],
+    [/\bfeatures\b/g, 'indicators'],
+    [/\bFeatures\b/g, 'Indicators'],
+    [/\bfeature\b/g, 'indicator'],
+    [/\bFeature\b/g, 'Indicator'],
+    [/\bengineering\b/g, 'definition'],
+    [/\bEngineering\b/g, 'Definition'],
+  ];
+
+  const TERM_SKIP_SELECTOR = '.term-toggle, code, .term-toggle-btn, .prompt-block, .config-block';
+  const originalTexts = new WeakMap();
+  let currentTermMode = 'log';
+
+  function walkTextNodes(root, fn) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.parentElement) return NodeFilter.FILTER_REJECT;
+        if (node.parentElement.closest(TERM_SKIP_SELECTOR)) return NodeFilter.FILTER_REJECT;
+        if (!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    let n;
+    while ((n = walker.nextNode())) fn(n);
+  }
+
+  function snapshotOriginals() {
+    walkTextNodes(document.body, (node) => {
+      if (!originalTexts.has(node)) originalTexts.set(node, node.nodeValue);
+    });
+  }
+
+  function applyTermMode(mode) {
+    walkTextNodes(document.body, (node) => {
+      const original = originalTexts.get(node) ?? node.nodeValue;
+      if (mode === 'trace') {
+        let text = original;
+        for (const [re, rep] of TERM_SWAPS) text = text.replace(re, rep);
+        node.nodeValue = text;
+      } else {
+        node.nodeValue = original;
+      }
+    });
+    // Update placeholders in textareas too
+    document.querySelectorAll('textarea[data-original-placeholder]').forEach(t => {
+      let p = t.dataset.originalPlaceholder;
+      if (mode === 'trace') for (const [re, rep] of TERM_SWAPS) p = p.replace(re, rep);
+      t.placeholder = p;
+    });
+  }
+
+  function setTermMode(mode) {
+    currentTermMode = mode;
+    document.querySelectorAll('.term-toggle-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === mode);
+    });
+    applyTermMode(mode);
+  }
+
+  // --- Ranking: color-tag each subquestion within its group ---
+  document.querySelectorAll('.ranking-group').forEach(group => {
+    group.querySelectorAll('.ranking-subquestion').forEach((sq, i) => {
+      sq.classList.add('rank-color-' + (i + 1));
+    });
+  });
+
+  // --- Ranking: replace drag-handle with up/down move buttons ---
+  function updateRankMoveButtons(list) {
+    const items = list.querySelectorAll('.rank-item');
+    items.forEach((item, idx) => {
+      const up = item.querySelector('.rank-move-up');
+      const down = item.querySelector('.rank-move-down');
+      if (up) up.disabled = idx === 0;
+      if (down) down.disabled = idx === items.length - 1;
+    });
+  }
+  document.querySelectorAll('.ranking-list').forEach(list => {
+    list.querySelectorAll('.rank-item').forEach(item => {
+      const handle = item.querySelector('.drag-handle');
+      const btns = document.createElement('span');
+      btns.className = 'rank-move-btns';
+      btns.innerHTML =
+        '<button type="button" class="rank-move rank-move-up" aria-label="Move up"><span class="material-icons">arrow_upward</span></button>' +
+        '<button type="button" class="rank-move rank-move-down" aria-label="Move down"><span class="material-icons">arrow_downward</span></button>';
+      if (handle) handle.replaceWith(btns);
+      else item.prepend(btns);
+      btns.querySelector('.rank-move-up').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const prev = item.previousElementSibling;
+        if (prev) { list.insertBefore(item, prev); updateRankMoveButtons(list); }
+      });
+      btns.querySelector('.rank-move-down').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const next = item.nextElementSibling;
+        if (next) { list.insertBefore(next, item); updateRankMoveButtons(list); }
+      });
+    });
+    updateRankMoveButtons(list);
+  });
+
+  // --- Ranking drag-and-drop ---
+  document.querySelectorAll('.ranking-list').forEach(list => {
+    let dragged = null;
+    list.querySelectorAll('.rank-item').forEach(item => {
+      item.addEventListener('dragstart', (e) => {
+        dragged = item;
+        item.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        // Firefox requires data to be set
+        try { e.dataTransfer.setData('text/plain', item.dataset.value); } catch (_) {}
+      });
+      item.addEventListener('dragend', () => {
+        item.classList.remove('dragging');
+        list.querySelectorAll('.rank-item').forEach(el => el.classList.remove('drag-over'));
+        dragged = null;
+      });
+      item.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (!dragged || dragged === item) return;
+        item.classList.add('drag-over');
+      });
+      item.addEventListener('dragleave', () => item.classList.remove('drag-over'));
+      item.addEventListener('drop', (e) => {
+        e.preventDefault();
+        item.classList.remove('drag-over');
+        if (!dragged || dragged === item) return;
+        const items = Array.from(list.children);
+        const draggedIdx = items.indexOf(dragged);
+        const targetIdx = items.indexOf(item);
+        if (draggedIdx < targetIdx) item.after(dragged);
+        else item.before(dragged);
+        updateRankMoveButtons(list);
+      });
+    });
+  });
+
+  // Snapshot originals once (including textarea placeholders).
+  document.querySelectorAll('textarea[placeholder]').forEach(t => {
+    t.dataset.originalPlaceholder = t.placeholder;
+  });
+  snapshotOriginals();
+
+  // --- Response collection ---
+  function collectResponses() {
+    const data = {
+      meta: {
+        timestamp: new Date().toISOString(),
+        term_mode: currentTermMode,
+        ...config
+      },
+      responses: {}
+    };
+    // Radios
+    const radioNames = new Set();
+    document.querySelectorAll('input[type="radio"]').forEach(r => radioNames.add(r.name));
+    radioNames.forEach(name => {
+      const checked = document.querySelector('input[type="radio"][name="' + name + '"]:checked');
+      data.responses[name] = checked ? checked.value : null;
+    });
+    // Checkboxes (multi-select)
+    const cbNames = new Set();
+    document.querySelectorAll('input[type="checkbox"]').forEach(c => cbNames.add(c.name));
+    cbNames.forEach(name => {
+      const vals = Array.from(document.querySelectorAll('input[type="checkbox"][name="' + name + '"]:checked')).map(c => c.value);
+      data.responses[name] = vals;
+    });
+    // Textareas
+    document.querySelectorAll('textarea[name]').forEach(t => {
+      data.responses[t.name] = t.value;
+    });
+    // Text inputs
+    document.querySelectorAll('input[type="text"][name]').forEach(t => {
+      data.responses[t.name] = t.value;
+    });
+    // Rankings (ordered list of data-value from top to bottom)
+    document.querySelectorAll('.ranking-list[data-name]').forEach(list => {
+      data.responses[list.dataset.name] = Array.from(list.querySelectorAll('.rank-item')).map(el => el.dataset.value);
+    });
+    return data;
+  }
+
+  function makeFilename() {
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const pid = config.participant_id || 'anon';
+    return `user_study_${pid}_${stamp}.json`;
+  }
+
+  async function submitStudy() {
+    if (!validateSection(currentIndex)) return;
+    const data = collectResponses();
+    const filename = makeFilename();
+    const jsonStr = JSON.stringify(data, null, 2);
+    let saveMsg = '';
+
+    // Try File System Access API for real save-to-folder prompt (Chromium)
+    if ('showSaveFilePicker' in window) {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: filename,
+          types: [{
+            description: 'JSON file',
+            accept: { 'application/json': ['.json'] }
+          }]
+        });
+        const writable = await handle.createWritable();
+        await writable.write(jsonStr);
+        await writable.close();
+        saveMsg = 'Saved to selected location as ' + filename;
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          console.warn('Save picker failed, falling back to download:', err);
+          triggerDownload(jsonStr, filename);
+          saveMsg = 'Downloaded ' + filename + ' (fallback).';
+        } else {
+          saveMsg = 'Save cancelled.';
+        }
+      }
+    } else {
+      triggerDownload(jsonStr, filename);
+      saveMsg = '';
+    }
+
+    document.getElementById('save-info').textContent = saveMsg;
+    currentIndex = sections.length - 1;
+    showSection(currentIndex);
+  }
+
+  function triggerDownload(str, filename) {
+    const blob = new Blob([str], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function downloadResponses() {
+    const data = collectResponses();
+    triggerDownload(JSON.stringify(data, null, 2), makeFilename());
+  }
+
+  // --- LocalStorage persistence ---
+  // Save current form state on every change; on load, restore it if the
+  // stored participant_id matches the one in the URL. Otherwise the saved
+  // state is overwritten as soon as the participant starts interacting.
+  const STORAGE_KEY = 'user_study_state';
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(collectResponses()));
+    } catch (err) {
+      console.warn('Failed to save state:', err);
+    }
+  }
+
+  function restoreState() {
+    let raw;
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch (_) { return; }
+    if (!raw) return;
+    let saved;
+    try { saved = JSON.parse(raw); } catch (_) { return; }
+    const savedPid = saved && saved.meta && saved.meta.participant_id;
+    if (!savedPid || savedPid !== config.participant_id) return;
+    const responses = saved.responses || {};
+
+    document.querySelectorAll('input[type="radio"][name]').forEach(r => {
+      if (responses[r.name] != null && responses[r.name] === r.value) r.checked = true;
+    });
+    document.querySelectorAll('input[type="checkbox"][name]').forEach(c => {
+      const vals = responses[c.name];
+      if (Array.isArray(vals) && vals.includes(c.value)) c.checked = true;
+    });
+    document.querySelectorAll('textarea[name]').forEach(t => {
+      if (typeof responses[t.name] === 'string') t.value = responses[t.name];
+    });
+    document.querySelectorAll('input[type="text"][name]').forEach(t => {
+      if (typeof responses[t.name] === 'string') t.value = responses[t.name];
+    });
+    document.querySelectorAll('.ranking-list[data-name]').forEach(list => {
+      const order = responses[list.dataset.name];
+      if (!Array.isArray(order)) return;
+      const byVal = new Map(Array.from(list.querySelectorAll('.rank-item')).map(el => [el.dataset.value, el]));
+      order.forEach(val => {
+        const el = byVal.get(val);
+        if (el) list.appendChild(el);
+      });
+      updateRankMoveButtons(list);
+    });
+    if (saved.meta && saved.meta.term_mode && saved.meta.term_mode !== currentTermMode) {
+      setTermMode(saved.meta.term_mode);
+    }
+  }
+
+  restoreState();
+
+  document.addEventListener('change', saveState);
+  document.addEventListener('input', saveState);
+  // Rankings change via drag/drop and move-buttons, which don't fire input/change.
+  document.querySelectorAll('.ranking-list').forEach(list => {
+    new MutationObserver(saveState).observe(list, { childList: true });
+  });
+  // Persist term-mode toggle.
+  document.querySelectorAll('.term-toggle-btn').forEach(b => {
+    b.addEventListener('click', saveState);
+  });
+
+  // Keyboard: Enter for next (if focus not in textarea)
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !(e.target.tagName === 'TEXTAREA')) {
+      // don't auto-advance; let user click deliberately
+    }
+  });
+</script>
+
+</body>
+</html>

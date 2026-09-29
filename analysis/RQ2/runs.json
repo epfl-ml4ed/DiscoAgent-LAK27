@@ -1,0 +1,188 @@
+{
+  "_comment": [
+    "Which result directory and rating file belong to which context and approach.",
+    "Replace <ts> with the timestamps of your runs; paths are relative to the repository root.",
+    "ratings: CSV exported from annotation_page.py. labels: learning outcomes (omit if none).",
+    "convergence: expert features per construct, as used in the paper; negate lists the paper's",
+    "DiscoAgent indicators whose direction is opposite to their construct and must be revised for new runs."
+  ],
+  "contexts": {
+    "GlacierJournalism": {
+      "split": "development",
+      "labels": "data/GlacierJournalism/labels.csv",
+      "discoagent": {
+        "dir": "results/GlacierJournalism/stage2_doc_browser_logs_<ts>",
+        "ratings": "ratings/GlacierJournalism_discoagent.csv"
+      },
+      "baseline_llm": {
+        "dir": "results/GlacierJournalism/baseline_llm_<ts>",
+        "ratings": "ratings/GlacierJournalism_baseline_llm.csv"
+      },
+      "baseline_automl": {
+        "dir": "results/GlacierJournalism/baseline_automl_<ts>"
+      }
+    },
+    "SpectrophotometryLab": {
+      "split": "development",
+      "labels": "data/SpectrophotometryLab/labels.csv",
+      "discoagent": {
+        "dir": "results/SpectrophotometryLab/stage2_doc_browser_logs_<ts>",
+        "ratings": "ratings/SpectrophotometryLab_discoagent.csv"
+      },
+      "baseline_llm": {
+        "dir": "results/SpectrophotometryLab/baseline_llm_<ts>",
+        "ratings": "ratings/SpectrophotometryLab_baseline_llm.csv"
+      },
+      "baseline_automl": {
+        "dir": "results/SpectrophotometryLab/baseline_automl_<ts>"
+      },
+      "baseline_expert": {
+        "dir": "results/SpectrophotometryLab/baseline_expert_<ts>"
+      },
+      "convergence": {
+        "expert_features": {
+          "Control of Variables": [
+            "CVS",
+            "Number of CVS Actions"
+          ],
+          "Optimal Conditions": [
+            "Optimal",
+            "Number of Optimal Actions"
+          ],
+          "Range": [
+            "Range"
+          ]
+        },
+        "negate": [
+          "cvs_confounded_contrast_rate"
+        ]
+      }
+    },
+    "LinearAlgebra": {
+      "split": "held-out",
+      "labels": "data/LinearAlgebra/labels.csv",
+      "discoagent": {
+        "dir": "results/LinearAlgebra/stage2_doc_browser_logs_<ts>",
+        "ratings": "ratings/LinearAlgebra_discoagent.csv"
+      },
+      "baseline_llm": {
+        "dir": "results/LinearAlgebra/baseline_llm_<ts>",
+        "ratings": "ratings/LinearAlgebra_baseline_llm.csv"
+      },
+      "baseline_automl": {
+        "dir": "results/LinearAlgebra/baseline_automl_<ts>"
+      },
+      "baseline_expert": {
+        "dir": "results/LinearAlgebra/baseline_expert_<ts>"
+      },
+      "convergence": {
+        "expert_features": {
+          "Effort": [
+            "eff_total_time_online",
+            "eff_total_video_clicks"
+          ],
+          "Consistency": [
+            "cons_mean_session_duration",
+            "cons_rel_time_online",
+            "cons_rel_video_clicks"
+          ],
+          "Regularity": [
+            "peak_hour",
+            "peak_week_day",
+            "peak_weekday_hour"
+          ],
+          "Control": [
+            "cont_pause_actions_frequency",
+            "cont_fraction_spent",
+            "cont_mean_speed"
+          ]
+        },
+        "negate": [
+          "consistency_longest_gap_ratio"
+        ]
+      }
+    },
+    "PharmaSim": {
+      "split": "held-out",
+      "labels": "data/PharmaSim/labels.csv",
+      "discoagent": {
+        "dir": "results/PharmaSim/stage2_doc_browser_logs_<ts>",
+        "ratings": "ratings/PharmaSim_discoagent.csv"
+      },
+      "baseline_llm": {
+        "dir": "results/PharmaSim/baseline_llm_<ts>",
+        "ratings": "ratings/PharmaSim_baseline_llm.csv"
+      },
+      "baseline_automl": {
+        "dir": "results/PharmaSim/baseline_automl_<ts>"
+      }
+    },
+    "Pensee": {
+      "split": "held-out",
+      "labels": "data/Pensee/labels.csv",
+      "discoagent": {
+        "dir": "results/Pensee/stage2_doc_browser_logs_<ts>",
+        "ratings": "ratings/Pensee_discoagent.csv"
+      },
+      "baseline_llm": {
+        "dir": "results/Pensee/baseline_llm_<ts>",
+        "ratings": "ratings/Pensee_baseline_llm.csv"
+      },
+      "baseline_automl": {
+        "dir": "results/Pensee/baseline_automl_<ts>"
+      },
+      "baseline_expert": {
+        "dir": "results/Pensee/baseline_expert_<ts>"
+      },
+      "convergence": {
+        "expert_features": {
+          "Reflection Depth": [
+            "Talk about used competencies and situational outcomes",
+            "Connect situation with non-professional life or prior situations",
+            "Starting from a clear point and staying coherent and include prior experiences",
+            "Plan future change"
+          ],
+          "Reflection Breadth": [
+            "Description",
+            "Feelings",
+            "Evaluation",
+            "Analysis",
+            "Conclusion",
+            "Action_Plan"
+          ]
+        },
+        "construct_groups": {
+          "Reflection Depth": [
+            "Connect situation with non-professional life or prior situations",
+            "Revise conversation and communicating missing points in thought process and plan future change",
+            "Starting from a clear point and staying coherent and include prior experiences",
+            "Talk about used competencies and situational outcomes"
+          ],
+          "Reflection Breadth": [
+            "(Follow Gibbs Cycle) Action Plan",
+            "(Follow Gibbs Cycle) Analysis",
+            "(Follow Gibbs Cycle) Conclusion",
+            "(Follow Gibbs Cycle) Description",
+            "(Follow Gibbs Cycle) Evaluation",
+            "(Follow Gibbs Cycle) Feelings"
+          ]
+        },
+        "negate": []
+      }
+    },
+    "IntroCodingLab": {
+      "split": "held-out",
+      "discoagent": {
+        "dir": "results/IntroCodingLab/stage2_doc_browser_logs_<ts>",
+        "ratings": "ratings/IntroCodingLab_discoagent.csv"
+      },
+      "baseline_llm": {
+        "dir": "results/IntroCodingLab/baseline_llm_<ts>",
+        "ratings": "ratings/IntroCodingLab_baseline_llm.csv"
+      },
+      "baseline_automl": {
+        "dir": "results/IntroCodingLab/baseline_automl_<ts>"
+      }
+    }
+  }
+}

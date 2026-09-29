@@ -1,0 +1,93 @@
+{
+  "_comment": [
+    "Judged answers.csv per context and setting; paths are relative to the repository root.",
+    "Replace <ts> with the timestamps of your runs. The DiscoAgent settings come from system/run_question_answering.sh;",
+    "the static and random baselines come from analysis/RQ1/static_baselines.py; the human non-expert answers use the same answers.csv format."
+  ],
+  "contexts": {
+    "GlacierJournalism": {
+      "split": "development",
+      "answers": {
+        "doc_only": "results/GlacierJournalism/qa/doc_<ts>/answers.csv",
+        "doc_followup": "results/GlacierJournalism/qa/doc_browser_logs_<ts>/answers.csv",
+        "no_doc": "results/GlacierJournalism/qa/browser_logs_<ts>/answers.csv",
+        "no_logs": "results/GlacierJournalism/qa/doc_browser_<ts>/answers.csv",
+        "no_ui": "results/GlacierJournalism/qa/doc_logs_<ts>/answers.csv",
+        "static_llm": "results/GlacierJournalism/qa/static_llm_<ts>/answers.csv",
+        "static_vlm": "results/GlacierJournalism/qa/static_vlm_<ts>/answers.csv",
+        "random": "results/GlacierJournalism/qa/random_<ts>/answers.csv",
+        "human": "results/GlacierJournalism/qa/human/answers.csv"
+      }
+    },
+    "SpectrophotometryLab": {
+      "split": "development",
+      "answers": {
+        "doc_only": "results/SpectrophotometryLab/qa/doc_<ts>/answers.csv",
+        "doc_followup": "results/SpectrophotometryLab/qa/doc_browser_logs_<ts>/answers.csv",
+        "no_doc": "results/SpectrophotometryLab/qa/browser_logs_<ts>/answers.csv",
+        "no_logs": "results/SpectrophotometryLab/qa/doc_browser_<ts>/answers.csv",
+        "no_ui": "results/SpectrophotometryLab/qa/doc_logs_<ts>/answers.csv",
+        "static_llm": "results/SpectrophotometryLab/qa/static_llm_<ts>/answers.csv",
+        "static_vlm": "results/SpectrophotometryLab/qa/static_vlm_<ts>/answers.csv",
+        "random": "results/SpectrophotometryLab/qa/random_<ts>/answers.csv",
+        "human": "results/SpectrophotometryLab/qa/human/answers.csv"
+      }
+    },
+    "LinearAlgebra": {
+      "split": "held-out",
+      "answers": {
+        "doc_only": "results/LinearAlgebra/qa/doc_<ts>/answers.csv",
+        "doc_followup": "results/LinearAlgebra/qa/doc_browser_logs_<ts>/answers.csv",
+        "no_doc": "results/LinearAlgebra/qa/browser_logs_<ts>/answers.csv",
+        "no_logs": "results/LinearAlgebra/qa/doc_browser_<ts>/answers.csv",
+        "no_ui": "results/LinearAlgebra/qa/doc_logs_<ts>/answers.csv",
+        "static_llm": "results/LinearAlgebra/qa/static_llm_<ts>/answers.csv",
+        "static_vlm": "results/LinearAlgebra/qa/static_vlm_<ts>/answers.csv",
+        "random": "results/LinearAlgebra/qa/random_<ts>/answers.csv",
+        "human": "results/LinearAlgebra/qa/human/answers.csv"
+      }
+    },
+    "PharmaSim": {
+      "split": "held-out",
+      "answers": {
+        "doc_only": "results/PharmaSim/qa/doc_<ts>/answers.csv",
+        "doc_followup": "results/PharmaSim/qa/doc_browser_logs_<ts>/answers.csv",
+        "no_doc": "results/PharmaSim/qa/browser_logs_<ts>/answers.csv",
+        "no_logs": "results/PharmaSim/qa/doc_browser_<ts>/answers.csv",
+        "no_ui": "results/PharmaSim/qa/doc_logs_<ts>/answers.csv",
+        "static_llm": "results/PharmaSim/qa/static_llm_<ts>/answers.csv",
+        "static_vlm": "results/PharmaSim/qa/static_vlm_<ts>/answers.csv",
+        "random": "results/PharmaSim/qa/random_<ts>/answers.csv",
+        "human": "results/PharmaSim/qa/human/answers.csv"
+      }
+    },
+    "Pensee": {
+      "split": "held-out",
+      "answers": {
+        "doc_only": "results/Pensee/qa/doc_<ts>/answers.csv",
+        "doc_followup": "results/Pensee/qa/doc_browser_logs_<ts>/answers.csv",
+        "no_doc": "results/Pensee/qa/browser_logs_<ts>/answers.csv",
+        "no_logs": "results/Pensee/qa/doc_browser_<ts>/answers.csv",
+        "no_ui": "results/Pensee/qa/doc_logs_<ts>/answers.csv",
+        "static_llm": "results/Pensee/qa/static_llm_<ts>/answers.csv",
+        "static_vlm": "results/Pensee/qa/static_vlm_<ts>/answers.csv",
+        "random": "results/Pensee/qa/random_<ts>/answers.csv",
+        "human": "results/Pensee/qa/human/answers.csv"
+      }
+    },
+    "IntroCodingLab": {
+      "split": "held-out",
+      "answers": {
+        "doc_only": "results/IntroCodingLab/qa/doc_<ts>/answers.csv",
+        "doc_followup": "results/IntroCodingLab/qa/doc_browser_logs_<ts>/answers.csv",
+        "no_doc": "results/IntroCodingLab/qa/browser_logs_<ts>/answers.csv",
+        "no_logs": "results/IntroCodingLab/qa/doc_browser_<ts>/answers.csv",
+        "no_ui": "results/IntroCodingLab/qa/doc_logs_<ts>/answers.csv",
+        "static_llm": "results/IntroCodingLab/qa/static_llm_<ts>/answers.csv",
+        "static_vlm": "results/IntroCodingLab/qa/static_vlm_<ts>/answers.csv",
+        "random": "results/IntroCodingLab/qa/random_<ts>/answers.csv",
+        "human": "results/IntroCodingLab/qa/human/answers.csv"
+      }
+    }
+  }
+}

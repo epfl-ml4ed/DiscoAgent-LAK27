@@ -1,0 +1,11 @@
+# claude.ai login created by system/login.sh
+.credentials.json
+
+# Learner data, run outputs, expert ratings and generated figures (not shared)
+data/
+results/
+ratings/
+figures/
+
+.DS_Store
+**__pycache__**
